@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VibeX POS — Crisp Live UI Showcase Carousel</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-dark: #070b14;
+      --bg-gradient: radial-gradient(circle at 50% 0%, #152544 0%, #070b14 68%);
+      --card-bg: rgba(15, 23, 42, 0.92);
+      --card-border: rgba(96, 165, 250, 0.25);
+      --accent: #3b82f6;
+      --accent-glow: rgba(59, 130, 246, 0.45);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    body {
+      font-family: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--bg-dark);
+      background-image: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Subtle Crisp Grid */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+      background-size: 36px 36px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Header */
+    header {
+      position: relative;
+      z-index: 20;
+      padding: 16px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(7, 11, 20, 0.75);
+      backdrop-filter: blur(12px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 17px;
+      box-shadow: 0 0 20px var(--accent-glow);
+    }
+
+    .brand h1 {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .brand p {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: #34d399;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 8px #10b981;
+    }
+
+    /* Top Title */
+    .hero-head {
+      position: relative;
+      z-index: 15;
+      text-align: center;
+      padding: 18px 20px 8px;
+    }
+
+    .hero-head h2 {
+      font-size: clamp(22px, 3vw, 32px);
+      font-weight: 800;
+      letter-spacing: -0.6px;
+      color: #ffffff;
+    }
+
+    .hero-head p {
+      margin-top: 4px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Carousel Stage: Sharp 2D/3D GPU-friendly layout without blur/scale distortion */
+    .carousel-stage {
+      position: relative;
+      z-index: 10;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 24px 16px;
+      min-height: 540px;
+      overflow: hidden;
+    }
+
+    .carousel-track {
+      position: relative;
+      width: 100%;
+      max-width: 1280px;
+      height: 530px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sample-card {
+      position: absolute;
+      width: min(560px, 92vw);
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.35s ease,
+                  border-color 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      will-change: transform, opacity;
+    }
+
+    /* Active center card stays at crisp 1.0 scale (no blur or text scaling artifacts) */
+    .sample-card.active {
+      transform: translate3d(0, 0, 0) scale(1);
+      opacity: 1;
+      z-index: 20;
+      border-color: rgba(96, 165, 250, 0.8);
+      box-shadow: 0 25px 70px rgba(37, 99, 235, 0.3);
+    }
+
+    .sample-card.prev {
+      transform: translate3d(-78%, 12px, 0) scale(0.86);
+      opacity: 0.45;
+      z-index: 10;
+      cursor: pointer;
+    }
+
+    .sample-card.next {
+      transform: translate3d(78%, 12px, 0) scale(0.86);
+      opacity: 0.45;
+      z-index: 10;
+      cursor: pointer;
+    }
+
+    .sample-card.back {
+      transform: translate3d(0, 24px, 0) scale(0.76);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .sample-card.prev:hover,
+    .sample-card.next:hover {
+      opacity: 0.78;
+      border-color: rgba(147, 197, 253, 0.6);
+    }
+
+    /* Live Interactive UI Preview Viewport inside Card */
+    .live-preview-box {
+      position: relative;
+      height: 295px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: #0f172a;
+    }
+
+    .preview-browser-bar {
+      height: 28px;
+      background: #1e293b;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      font-size: 11px;
+      color: #cbd5e1;
+      gap: 8px;
+    }
+
+    .win-dots {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .win-dots span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .file-pill {
+      font-family: Consolas, monospace;
+      font-size: 11px;
+      color: #93c5fd;
+      background: rgba(15, 23, 42, 0.75);
+      padding: 1px 8px;
+      border-radius: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .preview-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: calc(100% - 28px);
+      overflow: hidden;
+      background: #f8fafc;
+    }
+
+    /* Scaled desktop iframe inside card so real UI layout & theme differences show clearly before entering */
+    .live-sample-frame {
+      width: 1280px;
+      height: 800px;
+      border: none;
+      transform-origin: top left;
+      transform: scale(0.415);
+      pointer-events: none;
+      background: #ffffff;
+    }
+
+    /* Interactive toggle overlay button on preview box */
+    .interact-toggle-btn {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      z-index: 6;
+      background: rgba(15, 23, 42, 0.88);
+      color: #ffffff;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .interact-toggle-btn:hover {
+      background: #2563eb;
+      border-color: #60a5fa;
+    }
+
+    .interact-toggle-btn.is-interactive {
+      background: #059669;
+      border-color: #34d399;
+    }
+
+    .live-sample-frame.interactive {
+      pointer-events: auto;
+    }
+
+    /* Fallback UI Wireframe if file is missing or blocked */
+    .fallback-ui-card {
+      position: absolute;
+      inset: 28px 0 0 0;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 14px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .fallback-ui-card.visible {
+      display: flex;
+    }
+
+    .fallback-notice {
+      font-size: 11px;
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      padding: 6px 10px;
+      border-radius: 8px;
+    }
+
+    .ui-wireframe-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 10px;
+    }
+
+    .wf-panel {
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .wf-bar {
+      height: 8px;
+      border-radius: 4px;
+      background: rgba(148, 163, 184, 0.25);
+    }
+
+    .wf-cta {
+      margin-top: auto;
+      height: 22px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    /* Card Info & Actions */
+    .card-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(59, 130, 246, 0.2);
+      color: #93c5fd;
+    }
+
+    .edition-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .card-title {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .card-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: transform 0.14s ease, filter 0.14s ease, background 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.12);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    /* Controls */
+    .carousel-controls {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 6px 20px 20px;
+    }
+
+    .nav-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(15, 23, 42, 0.88);
+      color: #ffffff;
+      font-size: 18px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      transform: scale(1.06);
+    }
+
+    .dots-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .dot-indicator {
+      width: 32px;
+      height: 8px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(255, 255, 255, 0.2);
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .dot-indicator.active {
+      width: 52px;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    /* Fullscreen Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(2, 6, 23, 0.92);
+      backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      padding: 12px;
+      gap: 10px;
+    }
+
+    .modal-backdrop[hidden] {
+      display: none;
+    }
+
+    .modal-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      padding: 10px 16px;
+      border-radius: 12px;
+    }
+
+    .modal-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .modal-frame-box {
+      flex: 1;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #334155;
+      background: #ffffff;
+    }
+
+    .modal-frame-box iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    footer {
+      position: relative;
+      z-index: 15;
+      text-align: center;
+      padding: 10px 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    @media (max-width: 640px) {
+      .sample-card {
+        width: 94vw;
+        padding: 12px;
+      }
+      .live-preview-box {
+        height: 230px;
+      }
+      .live-sample-frame {
+        transform: scale(0.32);
+      }
+      .card-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-logo">VX</div>
+      <div>
+        <h1>VibeX POS UI Showcase</h1>
+        <p>Live Pre-Entry Interface Comparison &amp; Carousel</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn btn-secondary" id="refreshFramesBtn" style="padding:7px 12px; font-size:12px;">
+        ↻ Reload Live UIs
+      </button>
+      <div class="status-pill">
+        <span class="status-dot"></span>
+        <span>HD Crisp Rendering Active</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero-head">
+    <h2>Compare POS Interfaces Before Entering</h2>
+    <p>Each card renders the live HTML UI directly in the preview frame—compare layouts &amp; themes before opening full screen.</p>
+  </section>
+
+  <main class="carousel-stage">
+    <div class="carousel-track" id="carouselTrack"></div>
+  </main>
+
+  <div class="carousel-controls">
+    <button type="button" class="nav-btn" id="prevBtn" title="Previous (Left Arrow)">&#10094;</button>
+    <div class="dots-row" id="dotsRow"></div>
+    <button type="button" class="nav-btn" id="nextBtn" title="Next (Right Arrow)">&#10095;</button>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <div class="modal-bar">
+      <div class="modal-title" id="modalTitle">Preview</div>
+      <div style="display:flex; gap:8px;">
+        <a id="modalOpenTab" href="#" target="_blank" class="btn btn-primary" style="padding:7px 13px; font-size:12px;">
+          ↗ Open Full Page
+        </a>
+        <button type="button" id="closeModalBtn" class="btn btn-secondary" style="padding:7px 13px; font-size:12px;">
+          ✕ Close
+        </button>
+      </div>
+    </div>
+    <div class="modal-frame-box">
+      <iframe id="modalIframe" src="about:blank" title="Full Sample Preview"></iframe>
+    </div>
+  </div>
+
+  <footer>
+    Place this file in the same folder as Sample (1).html, Sample (2).html, Sample (3).html, and Sample (4).html • Use ← / → to switch
+  </footer>
+
+  <script>
+    const SAMPLES = [
+      {
+        id: 1,
+        badge: "Sample 01",
+        edition: "Superset Edition",
+        title: "Minimal Core + Hidden Power",
+        file: "Sample (1).html",
+        desc: "Keyboard-first single-screen cashier POS with Soft Gray & Midnight Blue themes, PIN approval, and compact/tile modes.",
+        color: "#2563eb"
+      },
+      {
+        id: 2,
+        badge: "Sample 02",
+        edition: "Full 25-Module ERP",
+        title: "Shared UI & Training Suite",
+        file: "Sample (2).html",
+        desc: "25-module retail suite with dashboard KPIs, inventory/GRN, customer credit, 6 themes, 10 bill slots, and 80mm print.",
+        color: "#3b82f6"
+      },
+      {
+        id: 3,
+        badge: "Sample 03",
+        edition: "Unified Retail Workspace",
+        title: "VibeX Pro POS (Bilingual)",
+        file: "Sample (3).html",
+        desc: "Sinhala & English POS workspace featuring 5 POS layouts, live stock deduction, GRN stock-in, and immutable audit log.",
+        color: "#10b981"
+      },
+      {
+        id: 4,
+        badge: "Sample 04",
+        edition: "Variant Build 04",
+        title: "VibeX POS — Sample 4",
+        file: "Sample (4).html",
+        desc: "Fourth linked POS prototype slot for testing custom cashier layouts, workflows, and terminal UI variations.",
+        color: "#6366f1"
+      }
+    ];
+
+    let activeIdx = 0;
+    const track = document.getElementById("carouselTrack");
+    const dotsRow = document.getElementById("dotsRow");
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const modalIframe = document.getElementById("modalIframe");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalOpenTab = document.getElementById("modalOpenTab");
+
+    function buildUI() {
+      track.innerHTML = SAMPLES.map((item, idx) => {
+        const encoded = encodeURI(item.file);
+        return `
+          <article class="sample-card" data-idx="${idx}">
+            <div class="live-preview-box">
+              <div class="preview-browser-bar">
+                <div class="win-dots">
+                  <span style="background:#ef4444;"></span>
+                  <span style="background:#f59e0b;"></span>
+                  <span style="background:#10b981;"></span>
+                </div>
+                <span class="file-pill">${item.file}</span>
+                <span style="font-size:10px; color:#94a3b8;">LIVE UI</span>
+              </div>
+
+              <div class="preview-canvas-wrap">
+                <iframe
+                  class="live-sample-frame"
+                  id="frame-${idx}"
+                  src="${encoded}"
+                  loading="eager"
+                  title="${item.title} live preview"
+                ></iframe>
+
+                <button
+                  type="button"
+                  class="interact-toggle-btn"
+                  id="toggle-btn-${idx}"
+                  onclick="event.stopPropagation(); toggleFrameInteract(${idx});"
+                  title="Click to interact directly with the mini live UI inside the card"
+                >
+                  🖱 Interact Inside Frame
+                </button>
+
+                <div class="fallback-ui-card" id="fallback-${idx}">
+                  <div class="fallback-notice">
+                    <strong>${item.file}</strong> not found in this folder yet. Place <code>${item.file}</code> beside this HTML file to see its live UI here.
+                  </div>
+                  <div class="ui-wireframe-grid">
+                    <div class="wf-panel">
+                      <div class="wf-bar" style="width:80%;"></div>
+                      <div class="wf-bar" style="width:60%;"></div>
+                      <div class="wf-bar" style="width:90%;"></div>
+                      <div class="wf-cta" style="background:${item.color};">${item.badge} Layout</div>
+                    </div>
+                    <div class="wf-panel">
+                      <div class="wf-bar" style="width:70%;"></div>
+                      <div class="wf-bar" style="width:50%;"></div>
+                      <div class="wf-cta" style="background:#334155;">${item.edition}</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card-header-row">
+              <span class="badge">${item.badge}</span>
+              <span class="edition-label">${item.edition}</span>
+            </div>
+
+            <div>
+              <h3 class="card-title">${item.title}</h3>
+              <p class="card-desc" style="margin-top:4px;">${item.desc}</p>
+            </div>
+
+            <div class="card-actions">
+              <a href="${encoded}" target="_blank" class="btn btn-primary" onclick="event.stopPropagation();">
+                ↗ Enter Full Screen
+              </a>
+              <button type="button" class="btn btn-secondary" onclick="event.stopPropagation(); openModal(${idx});">
+                ⛶ Expand Preview
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      dotsRow.innerHTML = SAMPLES.map((_, idx) => `
+        <button type="button" class="dot-indicator" data-dot="${idx}" aria-label="Sample ${idx + 1}"></button>
+      `).join("");
+
+      // Detect if local file failed to load (e.g., Sample (4).html not present yet)
+      SAMPLES.forEach((item, idx) => {
+        const frame = document.getElementById(`frame-${idx}`);
+        const fallback = document.getElementById(`fallback-${idx}`);
+
+        frame.addEventListener("load", () => {
+          try {
+            // If file doesn't exist locally, browsers often load an error page or empty/404 doc
+            const doc = frame.contentDocument || frame.contentWindow.document;
+            const bodyText = (doc && doc.body && doc.body.innerText || "").trim();
+            const titleText = (doc && doc.title || "").trim();
+            if (!titleText && bodyText.length < 15) {
+              fallback.classList.add("visible");
+            } else {
+              fallback.classList.remove("visible");
+            }
+          } catch (_) {
+            // Cross-origin restriction means an external/loaded document is present
+            fallback.classList.remove("visible");
+          }
+        });
+
+        frame.addEventListener("error", () => {
+          fallback.classList.add("visible");
+        });
+      });
+
+      document.querySelectorAll(".sample-card").forEach(card => {
+        card.addEventListener("click", () => {
+          const idx = Number(card.dataset.idx);
+          if (idx !== activeIdx) {
+            activeIdx = idx;
+            syncCarousel();
+          }
+        });
+      });
+
+      document.querySelectorAll(".dot-indicator").forEach(dot => {
+        dot.addEventListener("click", () => {
+          activeIdx = Number(dot.dataset.dot);
+          syncCarousel();
+        });
+      });
+
+      syncCarousel();
+    }
+
+    function toggleFrameInteract(idx) {
+      const frame = document.getElementById(`frame-${idx}`);
+      const btn = document.getElementById(`toggle-btn-${idx}`);
+      const isNowActive = frame.classList.toggle("interactive");
+      btn.classList.toggle("is-interactive", isNowActive);
+      btn.textContent = isNowActive ? "✓ Interactive Mode ON" : "🖱 Interact Inside Frame";
+    }
+
+    function syncCarousel() {
+      const total = SAMPLES.length;
+      const cards = document.querySelectorAll(".sample-card");
+      const dots = document.querySelectorAll(".dot-indicator");
+
+      cards.forEach((card, idx) => {
+        card.classList.remove("active", "prev", "next", "back");
+        const diff = (idx - activeIdx + total) % total;
+
+        if (diff === 0) {
+          card.classList.add("active");
+        } else if (diff === 1) {
+          card.classList.add("next");
+        } else if (diff === total - 1) {
+          card.classList.add("prev");
+        } else {
+          card.classList.add("back");
+        }
+      });
+
+      dots.forEach((dot, idx) => {
+        dot.classList.toggle("active", idx === activeIdx);
+      });
+    }
+
+    function openModal(idx) {
+      const item = SAMPLES[idx];
+      const encoded = encodeURI(item.file);
+      modalTitle.textContent = `${item.badge} — ${item.title} (${item.file})`;
+      modalOpenTab.href = encoded;
+      modalIframe.src = encoded;
+      modalBackdrop.hidden = false;
+    }
+
+    function closeModal() {
+      modalBackdrop.hidden = true;
+      modalIframe.src = "about:blank";
+    }
+
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      activeIdx = (activeIdx - 1 + SAMPLES.length) % SAMPLES.length;
+      syncCarousel();
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      activeIdx = (activeIdx + 1) % SAMPLES.length;
+      syncCarousel();
+    });
+
+    document.getElementById("refreshFramesBtn").addEventListener("click", () => {
+      SAMPLES.forEach((item, idx) => {
+        const frame = document.getElementById(`frame-${idx}`);
+        if (frame) {
+          frame.src = encodeURI(item.file) + "?v=" + Date.now();
+        }
+      });
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+
+    document.addEventListener("keydown", (e) => {
+      if (!modalBackdrop.hidden) {
+        if (e.key === "Escape") closeModal();
+        return;
+      }
+      if (e.key === "ArrowLeft") {
+        activeIdx = (activeIdx - 1 + SAMPLES.length) % SAMPLES.length;
+        syncCarousel();
+      } else if (e.key === "ArrowRight") {
+        activeIdx = (activeIdx + 1) % SAMPLES.length;
+        syncCarousel();
+      }
+    });
+
+    buildUI();
+  </script>
+</body>
+</html>

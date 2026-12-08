@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VibeX Pro POS — Enterprise Retail & Hardware Terminal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slate: {
+              850: '#151e32',
+              925: '#0b1120',
+              950: '#070b14',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom scrollbar for sleek POS terminal feel */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    
+    /* Thermal receipt jagged bottom edge effect */
+    .receipt-paper {
+      background: #ffffff;
+      color: #111827;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.65);
+    }
+    @keyframes pulse-fast {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .animate-pulse-fast { animation: pulse-fast 1.5s infinite; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-blue-500/30 selection:text-blue-200 overflow-x-hidden">
+
+  <!-- TOP NAVIGATION & ENTERPRISE STATUS BAR -->
+  <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-3 lg:px-5 py-2.5">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Brand + Superset Edition Switcher -->
+      <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-blue-500/20 font-extrabold text-slate-950 text-lg">
+            VX
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="font-bold text-base tracking-tight text-white">VibeX POS</h1>
+              <span id="editionBadge" class="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-full bg-gradient-to-r from-amber-500/20 to-amber-400/10 text-amber-300 border border-amber-500/30">
+                PRO EDITION
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-400 font-mono">VX-20 Hybrid Engine • v4.1</p>
+          </div>
+        </div>
+
+        <!-- Edition Switcher Dropdown (Demonstrating Superset Architecture: Pro -> Plus -> Lite -> Mini) -->
+        <div class="hidden sm:flex items-center bg-slate-850 border border-slate-700/80 rounded-xl px-2.5 py-1.5 gap-2">
+          <span class="text-[11px] text-slate-400 font-medium">License Tier:</span>
+          <select id="editionSelector" onchange="switchEdition(this.value)" class="bg-transparent text-xs font-semibold text-emerald-400 focus:outline-none cursor-pointer">
+            <option value="PRO" class="bg-slate-900 text-amber-300">Pro (Unlimited)</option>
+            <option value="PLUS" class="bg-slate-900 text-blue-300">Plus (5,000 SKUs)</option>
+            <option value="LITE" class="bg-slate-900 text-emerald-300">Lite (2,500 SKUs)</option>
+            <option value="MINI" class="bg-slate-900 text-slate-300">Mini (100 SKUs)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Branch & Counter Selector (VX-16) -->
+      <div class="hidden xl:flex items-center gap-2 bg-slate-850 border border-slate-800 rounded-xl px-3 py-1.5">
+        <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+        <select id="branchSelector" onchange="handleBranchChange(this.value)" class="bg-transparent text-xs font-medium text-slate-200 focus:outline-none cursor-pointer">
+          <option value="HQ" class="bg-slate-900">Head Office — Katunayake (Main)</option>
+          <option value="BR2" class="bg-slate-900">Branch 02 — Negombo City</option>
+          <option value="BR3" class="bg-slate-900">Branch 03 — Kurunegala Hub</option>
+        </select>
+        <span class="text-slate-600">|</span>
+        <span class="text-xs font-mono text-emerald-400">Counter #01</span>
+      </div>
+
+      <!-- Hardware Bridge (VX-18) & Offline Sync Status (VX-20) -->
+      <div class="flex items-center gap-2">
+        <!-- Offline/Online Sync Toggle -->
+        <button id="syncToggleBtn" onclick="toggleOfflineMode()" title="Click to simulate Offline Billing & Outbox Queue (VX-20)" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-medium hover:bg-emerald-500/20 transition">
+          <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse-fast"></span>
+          <span id="syncLabel">Online Sync</span>
+          <span id="outboxBadge" class="hidden px-1.5 py-0.2 bg-amber-500 text-slate-950 font-mono font-bold text-[10px] rounded-md">0</span>
+        </button>
+
+        <!-- Hardware Status Pills -->
+        <div class="hidden md:flex items-center gap-1.5 bg-slate-850 border border-slate-800 rounded-xl px-2.5 py-1.5 text-[11px] text-slate-300">
+          <span class="flex items-center gap-1 text-emerald-400" title="80mm Silent Thermal Printer Connected (VX-18-REC03)">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+            PRT
+          </span>
+          <span class="text-slate-700">•</span>
+          <span class="flex items-center gap-1 text-blue-400" title="USB HID Barcode Scanner Ready (VX-18-REC05)">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg>
+            SCN
+          </span>
+          <span class="text-slate-700">•</span>
+          <button onclick="triggerCashDrawer()" class="flex items-center gap-1 text-slate-300 hover:text-amber-300 transition" title="Open Cash Drawer (F8)">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+            DRW
+          </button>
+        </div>
+
+        <!-- Active Staff & Quick PIN Switch (VX-15-REC04) -->
+        <button onclick="openUserSwitchModal()" class="flex items-center gap-2 bg-slate-800 hover:bg-slate-750 border border-slate-700 rounded-xl px-3 py-1.5 transition">
+          <div id="userAvatar" class="w-6 h-6 rounded-lg bg-blue-600 flex items-center justify-center text-xs font-bold text-white">K</div>
+          <div class="text-left hidden sm:block">
+            <div id="activeUserName" class="text-xs font-semibold text-white leading-tight">Kasun Perera</div>
+            <div id="activeUserRole" class="text-[10px] text-blue-400 font-medium leading-tight">Senior Cashier</div>
+          </div>
+          <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE CONTAINER -->
+  <div class="flex flex-col lg:flex-row min-h-[calc(100vh-61px)]">
+
+    <!-- LEFT NAVIGATION SIDEBAR -->
+    <nav class="lg:w-20 bg-slate-900 border-b lg:border-b-0 lg:border-r border-slate-800 flex lg:flex-col items-center justify-around lg:justify-start py-2 lg:py-4 gap-1 lg:gap-3 px-2 shrink-0">
+      <button onclick="switchTab('pos')" id="nav-pos" class="nav-btn active-nav flex flex-col items-center justify-center w-16 h-14 rounded-xl bg-blue-600/20 text-blue-400 border border-blue-500/40 transition">
+        <svg class="w-5 h-5 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+        <span class="text-[10px] font-semibold">Terminal</span>
+      </button>
+
+      <button onclick="switchTab('inventory')" id="nav-inventory" class="nav-btn flex flex-col items-center justify-center w-16 h-14 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition">
+        <svg class="w-5 h-5 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+        <span class="text-[10px] font-semibold">Catalog</span>
+      </button>
+
+      <button onclick="switchTab('invoices')" id="nav-invoices" class="nav-btn relative flex flex-col items-center justify-center w-16 h-14 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition">
+        <svg class="w-5 h-5 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        <span class="text-[10px] font-semibold">Bills</span>
+        <span id="heldCountBadge" class="hidden absolute top-1.5 right-2 w-4 h-4 rounded-full bg-amber-500 text-slate-950 text-[10px] font-bold flex items-center justify-center">0</span>
+      </button>
+
+      <button onclick="switchTab('edition')" id="nav-edition" class="nav-btn flex flex-col items-center justify-center w-16 h-14 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition">
+        <svg class="w-5 h-5 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+        <span class="text-[10px] font-semibold">Quotas</span>
+      </button>
+
+      <button onclick="switchTab('audit')" id="nav-audit" class="nav-btn flex flex-col items-center justify-center w-16 h-14 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition">
+        <svg class="w-5 h-5 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+        <span class="text-[10px] font-semibold">Audit</span>
+      </button>
+    </nav>
+
+    <!-- VIEW 1: POS BILLING TERMINAL -->
+    <main id="view-pos" class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+      
+      <!-- Left Catalog & Search Zone -->
+      <section class="flex-1 flex flex-col p-3 lg:p-4 overflow-y-auto">
+        
+        <!-- Search & Keyboard Shortcut Hints -->
+        <div class="flex flex-col sm:flex-row gap-2.5 mb-3">
+          <div class="relative flex-1">
+            <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <input 
+              id="productSearchInput" 
+              type="text" 
+              oninput="renderProducts()" 
+              onkeydown="handleSearchEnter(event)"
+              placeholder="Scan barcode, type SKU (e.g. VX-101) or item name... [F1]" 
+              class="w-full bg-slate-900 border border-slate-700/90 focus:border-blue-500 rounded-xl pl-11 pr-20 py-3 text-sm text-white placeholder-slate-400 focus:outline-none shadow-inner"
+            />
+            <span class="absolute right-3 top-1/2 -translate-y-1/2 px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-[10px] font-mono text-slate-400">ENTER = ADD</span>
+          </div>
+
+          <button onclick="openCustomItemModal()" class="px-4 py-3 rounded-xl bg-slate-850 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center justify-center gap-2 transition shrink-0">
+            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            Quick Item
+          </button>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto pb-2 mb-3">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Product Grid -->
+        <div id="productGrid" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 pb-4">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Bottom Keyboard Shortcut Bar -->
+        <div class="mt-auto pt-3 border-t border-slate-800/80 hidden sm:flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 font-mono">
+          <div class="flex items-center gap-3">
+            <span><kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-slate-200">F1</kbd> Search</span>
+            <span><kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-slate-200">F2</kbd> Discount</span>
+            <span><kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-slate-200">F4</kbd> Hold Bill</span>
+            <span><kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-slate-200">F8</kbd> Cash Drawer</span>
+            <span><kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-emerald-400">F12</kbd> Pay & Print</span>
+          </div>
+          <span class="text-slate-500">Dual-Gate RBAC + Edition Guard Active</span>
+        </div>
+      </section>
+
+      <!-- Right Billing Cart & Checkout Panel -->
+      <aside class="w-full lg:w-[440px] xl:w-[480px] bg-slate-900 border-t lg:border-t-0 lg:border-l border-slate-800 flex flex-col justify-between shrink-0">
+        
+        <!-- Customer & Invoice Header -->
+        <div class="p-3.5 border-b border-slate-800 bg-slate-900/90">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-mono font-bold text-blue-400" id="currentInvoiceNo">INV-2026-00841</span>
+              <span class="px-2 py-0.5 rounded-md bg-slate-800 text-[10px] font-mono text-slate-300">ULID-READY</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="holdCurrentBill()" title="Hold Current Bill (F4)" class="px-2.5 py-1 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-300 text-xs font-medium transition">
+                Hold [F4]
+              </button>
+              <button onclick="requestVoidBill()" title="Requires Supervisor PIN (VX-15-REC05)" class="px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-400 text-xs font-medium transition flex items-center gap-1">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                Void
+              </button>
+            </div>
+          </div>
+
+          <!-- Customer Selector (VX-16-REC13/14) -->
+          <div class="flex items-center gap-2 bg-slate-850 border border-slate-700/80 rounded-xl px-3 py-2">
+            <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+            <select id="customerSelector" onchange="updateCustomerInfo()" class="bg-transparent text-xs font-medium text-white w-full focus:outline-none cursor-pointer">
+              <option value="walkin" class="bg-slate-900">Walk-in Retail Customer (Cash/Card)</option>
+              <option value="c1" class="bg-slate-900">Nimal Builders Pvt Ltd — Credit Limit: Rs. 250,000</option>
+              <option value="c2" class="bg-slate-900">Saman Electricals — Loyalty Gold (480 pts)</option>
+              <option value="c3" class="bg-slate-900">Lanka Hardware & Traders — Credit Limit: Rs. 500,000</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Cart Line Items List -->
+        <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-3 space-y-2 max-h-[340px] lg:max-h-none">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Totals & Checkout Footer -->
+        <div class="p-3.5 bg-slate-925 border-t border-slate-800 space-y-3">
+          
+          <!-- Discount & Tax Controls -->
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="openDiscountModal()" class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-850 hover:bg-slate-800 border border-slate-700/80 text-xs transition">
+              <span class="text-slate-400">Discount [F2]</span>
+              <span id="discountDisplay" class="font-mono font-semibold text-emerald-400">0% (Rs. 0)</span>
+            </button>
+            <button onclick="toggleTaxMode()" class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-850 hover:bg-slate-800 border border-slate-700/80 text-xs transition">
+              <span class="text-slate-400">Tax (VAT 18%)</span>
+              <span id="taxToggleDisplay" class="font-mono font-semibold text-blue-400">Included</span>
+            </button>
+          </div>
+
+          <!-- Financial Summary -->
+          <div class="space-y-1 text-xs border-t border-slate-800/80 pt-2.5">
+            <div class="flex justify-between text-slate-400">
+              <span>Subtotal (<span id="totalQtyCount">0</span> items)</span>
+              <span id="subtotalDisplay" class="font-mono text-slate-200">Rs. 0.00</span>
+            </div>
+            <div class="flex justify-between text-slate-400">
+              <span>Bill Discount</span>
+              <span id="discountAmountDisplay" class="font-mono text-emerald-400">- Rs. 0.00</span>
+            </div>
+            <div class="flex justify-between text-slate-400">
+              <span>VAT / Tax</span>
+              <span id="taxAmountDisplay" class="font-mono text-slate-300">Rs. 0.00</span>
+            </div>
+            <div class="flex justify-between items-baseline pt-1.5 border-t border-slate-800">
+              <span class="text-sm font-bold text-white">GRAND TOTAL</span>
+              <span id="grandTotalDisplay" class="text-2xl font-extrabold font-mono text-emerald-400">Rs. 0.00</span>
+            </div>
+          </div>
+
+          <!-- Payment Method Tabs -->
+          <div class="grid grid-cols-4 gap-1.5">
+            <button onclick="selectPaymentMethod('CASH')" id="pay-CASH" class="pay-method-btn py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold transition">Cash</button>
+            <button onclick="selectPaymentMethod('CARD')" id="pay-CARD" class="pay-method-btn py-2 rounded-xl bg-slate-850 text-slate-300 hover:bg-slate-800 border border-slate-700 text-xs font-semibold transition">Card</button>
+            <button onclick="selectPaymentMethod('QR')" id="pay-QR" class="pay-method-btn py-2 rounded-xl bg-slate-850 text-slate-300 hover:bg-slate-800 border border-slate-700 text-xs font-semibold transition">LankaQR</button>
+            <button onclick="selectPaymentMethod('CREDIT')" id="pay-CREDIT" class="pay-method-btn py-2 rounded-xl bg-slate-850 text-slate-300 hover:bg-slate-800 border border-slate-700 text-xs font-semibold transition">Credit</button>
+          </div>
+
+          <!-- Tendered Amount & Change Calculator (Visible for Cash) -->
+          <div id="cashTenderBox" class="bg-slate-850 border border-slate-700/80 rounded-xl p-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-xs text-slate-400">Cash Tendered:</label>
+              <input id="cashTenderedInput" type="number" oninput="calculateChange()" placeholder="0.00" class="w-36 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-right font-mono text-sm font-bold text-white focus:border-emerald-500 focus:outline-none" />
+            </div>
+            <div class="flex items-center justify-between gap-1">
+              <button onclick="setExactCash()" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] font-mono text-emerald-400">Exact</button>
+              <button onclick="addCashDenom(500)" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] font-mono text-slate-300">+500</button>
+              <button onclick="addCashDenom(1000)" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] font-mono text-slate-300">+1,000</button>
+              <button onclick="addCashDenom(5000)" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] font-mono text-slate-300">+5,000</button>
+              <div class="text-right ml-auto">
+                <span class="text-[10px] text-slate-400 block">Balance</span>
+                <span id="changeDueDisplay" class="font-mono text-xs font-bold text-amber-400">Rs. 0.00</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Complete & Silent Print Button -->
+          <button onclick="completeSale()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 font-extrabold text-sm tracking-wide shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 transition active:scale-[0.99]">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+            COMPLETE & SILENT PRINT [F12]
+          </button>
+        </div>
+      </aside>
+    </main>
+
+    <!-- VIEW 2: INVENTORY & CATALOG -->
+    <main id="view-inventory" class="hidden flex-1 p-4 lg:p-6 overflow-y-auto space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-bold text-white">Central Product Master & Stock (DB-04 / DB-05)</h2>
+          <p class="text-xs text-slate-400">Real-time branch stock levels enforced by Edition SKU Quotas.</p>
+        </div>
+        <div class="flex items-center gap-3 bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5">
+          <div>
+            <div class="text-[11px] text-slate-400">Active SKU Quota (<span id="invEditionName" class="text-amber-400 font-bold">PRO</span>)</div>
+            <div class="text-sm font-mono font-bold text-white"><span id="skuUsedCount">12</span> / <span id="skuMaxLimit">Unlimited</span> SKUs</div>
+          </div>
+          <button onclick="addNewDemoProduct()" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition">
+            + Add New SKU
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 bg-slate-850 text-[11px] uppercase tracking-wider text-slate-400">
+                <th class="py-3 px-4">SKU / Barcode</th>
+                <th class="py-3 px-4">Product Name</th>
+                <th class="py-3 px-4">Category</th>
+                <th class="py-3 px-4 text-right">Unit Price (LKR)</th>
+                <th class="py-3 px-4 text-right">Branch Stock</th>
+                <th class="py-3 px-4 text-center">Action</th>
+              </tr>
+            </thead>
+            <tbody id="inventoryTableBody" class="divide-y divide-slate-800/70 text-xs">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <!-- VIEW 3: COMPLETED & HELD INVOICES -->
+    <main id="view-invoices" class="hidden flex-1 p-4 lg:p-6 overflow-y-auto space-y-6">
+      <div>
+        <h2 class="text-xl font-bold text-white">Invoices & Held Bills (DB-07)</h2>
+        <p class="text-xs text-slate-400">Resume held bills or reprint completed thermal receipts.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Held Bills -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <h3 class="text-sm font-bold text-amber-400 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            Held Bills Queue
+          </h3>
+          <div id="heldBillsList" class="space-y-2.5 text-xs">
+            <p class="text-slate-500 py-4 text-center">No held bills in queue.</p>
+          </div>
+        </div>
+
+        <!-- Completed Invoices -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <h3 class="text-sm font-bold text-emerald-400 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            Recent Completed Transactions
+          </h3>
+          <div id="completedInvoicesList" class="space-y-2.5 text-xs">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- VIEW 4: EDITION SUPERSET & QUOTA MATRIX -->
+    <main id="view-edition" class="hidden flex-1 p-4 lg:p-6 overflow-y-auto space-y-5">
+      <div>
+        <h2 class="text-xl font-bold text-white">Superset Architecture — Edition Quota & Feature Matrix (VX-CR-01 / CR-02)</h2>
+        <p class="text-xs text-slate-400">Single Pro codebase dynamically governed by commercial policy locks.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4" id="editionCardsContainer">
+        <!-- Populated by JS -->
+      </div>
+    </main>
+
+    <!-- VIEW 5: IMMUTABLE AUDIT LOG & PERMISSIONS -->
+    <main id="view-audit" class="hidden flex-1 p-4 lg:p-6 overflow-y-auto space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-white">Immutable Audit Trail & Atomic Permissions (G00-03 / VX-20-REC28)</h2>
+          <p class="text-xs text-slate-400">Append-only security ledger. No user role can edit or delete recorded events.</p>
+        </div>
+        <span class="px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-mono">
+          APPEND-ONLY LOCK VERIFIED
+        </span>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 bg-slate-850 text-[11px] uppercase tracking-wider text-slate-400">
+                <th class="py-3 px-4">Timestamp</th>
+                <th class="py-3 px-4">Permission Code</th>
+                <th class="py-3 px-4">Actor / Approver</th>
+                <th class="py-3 px-4">Event Details</th>
+                <th class="py-3 px-4">Sync State</th>
+              </tr>
+            </thead>
+            <tbody id="auditLogTableBody" class="divide-y divide-slate-800/70 text-xs font-mono">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODALS (NO ALERT() USED — CUSTOM SLEEK POS MODALS)                    -->
+  <!-- ===================================================================== -->
+
+  <!-- 1. MANAGER APPROVAL PIN MODAL (VX-15-REC05) -->
+  <div id="pinModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-white">Supervisor Approval Required</h3>
+          <p id="pinReasonText" class="text-xs text-slate-400">High-risk action requires Manager PIN.</p>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-[11px] text-slate-400 mb-1.5">Enter Manager Quick PIN (Demo PIN: <span class="text-amber-400 font-mono font-bold">1234</span>)</label>
+        <input id="supervisorPinInput" type="password" maxlength="4" onkeydown="if(event.key==='Enter') verifySupervisorPin()" placeholder="••••" class="w-full bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-xl py-3 text-center font-mono text-2xl tracking-[0.5em] text-white focus:outline-none" />
+        <p id="pinErrorMsg" class="hidden text-xs text-rose-400 mt-1.5 text-center">Invalid Supervisor PIN. Try 1234.</p>
+      </div>
+
+      <div class="flex gap-2 pt-1">
+        <button onclick="closePinModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300">Cancel</button>
+        <button onclick="verifySupervisorPin()" class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">Authorize</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. DISCOUNT MODAL (F2) -->
+  <div id="discountModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+      <h3 class="text-base font-bold text-white">Apply Bill Discount</h3>
+      <p class="text-xs text-slate-400">Cashier limit is <span class="text-emerald-400 font-semibold">10%</span>. Discounts above 10% require Manager PIN.</p>
+      
+      <div class="grid grid-cols-4 gap-2">
+        <button onclick="applyDiscountValue(0)" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-mono">0%</button>
+        <button onclick="applyDiscountValue(5)" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-mono">5%</button>
+        <button onclick="applyDiscountValue(10)" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-mono">10%</button>
+        <button onclick="applyDiscountValue(15)" class="py-2 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-mono">15% 🔒</button>
+      </div>
+
+      <div class="flex gap-2">
+        <input id="customDiscountInput" type="number" min="0" max="100" placeholder="Custom %" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono text-white focus:outline-none" />
+        <button onclick="applyDiscountValue(Number(document.getElementById('customDiscountInput').value))" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white">Apply</button>
+      </div>
+      <button onclick="document.getElementById('discountModal').classList.add('hidden')" class="w-full py-2 rounded-xl bg-slate-800 text-xs text-slate-400">Close</button>
+    </div>
+  </div>
+
+  <!-- 3. STAFF QUICK SWITCH MODAL (VX-15-REC04) -->
+  <div id="userSwitchModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+      <h3 class="text-base font-bold text-white">Quick User Switching (VX-15-REC04)</h3>
+      <p class="text-xs text-slate-400">Switch active terminal operator without closing current shift.</p>
+      <div class="space-y-2">
+        <button onclick="switchStaff('Kasun Perera', 'Senior Cashier', 'K', false)" class="w-full flex items-center justify-between p-3 rounded-xl bg-slate-850 hover:bg-slate-800 border border-slate-700 text-left">
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center font-bold text-xs">K</span>
+            <div>
+              <div class="text-xs font-bold text-white">Kasun Perera</div>
+              <div class="text-[11px] text-slate-400">Senior Cashier (Max 10% Disc)</div>
+            </div>
+          </div>
+          <span class="text-[10px] font-mono text-blue-400">SELECT</span>
+        </button>
+
+        <button onclick="switchStaff('Nadeesha Silva', 'Branch Manager', 'N', true)" class="w-full flex items-center justify-between p-3 rounded-xl bg-slate-850 hover:bg-slate-800 border border-slate-700 text-left">
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center font-bold text-xs">N</span>
+            <div>
+              <div class="text-xs font-bold text-white">Nadeesha Silva</div>
+              <div class="text-[11px] text-emerald-400">Branch Manager (Full Override)</div>
+            </div>
+          </div>
+          <span class="text-[10px] font-mono text-emerald-400">SELECT</span>
+        </button>
+      </div>
+      <button onclick="document.getElementById('userSwitchModal').classList.add('hidden')" class="w-full py-2 rounded-xl bg-slate-800 text-xs text-slate-400">Cancel</button>
+    </div>
+  </div>
+
+  <!-- 4. QUICK CUSTOM ITEM MODAL -->
+  <div id="customItemModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-3">
+      <h3 class="text-base font-bold text-white">Add Open / Custom Item</h3>
+      <input id="customItemName" type="text" placeholder="Item description (e.g. Delivery Charge)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none" />
+      <input id="customItemPrice" type="number" placeholder="Price in LKR (e.g. 1500)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none" />
+      <div class="flex gap-2 pt-2">
+        <button onclick="document.getElementById('customItemModal').classList.add('hidden')" class="flex-1 py-2 rounded-xl bg-slate-800 text-xs text-slate-300">Cancel</button>
+        <button onclick="confirmCustomItem()" class="flex-1 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-bold">Add to Bill</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. 80MM THERMAL RECEIPT PREVIEW MODAL (VX-17-REC08 / REC15) -->
+  <div id="receiptModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="max-w-sm w-full space-y-3 my-auto">
+      <div class="receipt-paper rounded-xl p-5 font-mono text-xs leading-relaxed">
+        <div class="text-center border-b border-dashed border-gray-400 pb-3 mb-3">
+          <div class="text-base font-extrabold tracking-tight">VIBEX HARDWARE & RETAIL</div>
+          <div class="text-[11px] text-gray-600" id="recBranchTitle">Head Office — Katunayake</div>
+          <div class="text-[10px] text-gray-500">Tel: 011-2254890 | VAT Reg: 11489201-7000</div>
+        </div>
+
+        <div class="flex justify-between text-[11px] mb-1">
+          <span>Invoice: <strong id="recInvNo">INV-2026-00841</strong></span>
+          <span id="recDate">2026-12-06</span>
+        </div>
+        <div class="flex justify-between text-[11px] border-b border-dashed border-gray-400 pb-2 mb-2">
+          <span>Cashier: <span id="recCashier">Kasun</span></span>
+          <span>Pay: <strong id="recPayMethod">CASH</strong></span>
+        </div>
+
+        <div id="recLineItems" class="space-y-1.5 border-b border-dashed border-gray-400 pb-2.5 mb-2.5 text-[11px]">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="space-y-1 text-[11px]">
+          <div class="flex justify-between"><span>Subtotal:</span><span id="recSub">0.00</span></div>
+          <div class="flex justify-between"><span>Discount:</span><span id="recDisc">0.00</span></div>
+          <div class="flex justify-between"><span>VAT (18%):</span><span id="recTax">0.00</span></div>
+          <div class="flex justify-between text-sm font-extrabold border-t border-gray-400 pt-1 mt-1">
+            <span>TOTAL (LKR):</span><span id="recTotal">0.00</span>
+          </div>
+          <div class="flex justify-between text-[11px] pt-1"><span>Tendered:</span><span id="recTendered">0.00</span></div>
+          <div class="flex justify-between text-[11px] font-bold"><span>Change:</span><span id="recChange">0.00</span></div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-dashed border-gray-400 text-center space-y-1">
+          <!-- Crisp inline SVG QR Placeholder -->
+          <div class="inline-block p-1.5 border border-gray-300 rounded">
+            <svg class="w-14 h-14 text-gray-900" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm13-2h3v2h-3v-2zm-3 0h2v3h-2v-3zm3 3h3v2h-3v-2zm-3 2h2v3h-2v-3zm3 2h3v1h-3v-1z"/>
+            </svg>
+          </div>
+          <div class="text-[10px] text-gray-600">Printed via VibeX Silent Print Engine</div>
+          <div class="text-[10px] font-bold">Thank You! Come Again.</div>
+        </div>
+      </div>
+
+      <div class="flex gap-2">
+        <button onclick="closeReceiptModal()" class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold">Close [ESC]</button>
+        <button onclick="showToast('Sent ESC/POS command to 80mm Thermal Printer', 'emerald'); closeReceiptModal();" class="flex-1 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold">Re-Print Receipt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION BANNER -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. VIBEX POS STATE & COMMERCIAL QUOTAS (VX-CR-01 / CR-02 / G00-02)
+    // =========================================================================
+    const EDITION_CONFIG = {
+      MINI: { name: 'Mini Edition', sku: 100, staff: 1, branches: 1, counters: 1, warehouses: 1, color: 'slate', price: 'Starter' },
+      LITE: { name: 'Lite Edition', sku: 2500, staff: 3, branches: 2, counters: 2, warehouses: 2, color: 'emerald', price: 'Growing' },
+      PLUS: { name: 'Plus Edition', sku: 5000, staff: 10, branches: 2, counters: 6, warehouses: 5, color: 'blue', price: 'Multi-Counter' },
+      PRO:  { name: 'Pro Edition',  sku: Infinity, staff: Infinity, branches: 5, counters: 15, warehouses: Infinity, color: 'amber', price: 'Enterprise' }
+    };
+
+    let state = {
+      edition: 'PRO',
+      branch: 'HQ',
+      isOffline: false,
+      outboxCount: 0,
+      user: { name: 'Kasun Perera', role: 'Senior Cashier', initial: 'K', isManager: false },
+      selectedCategory: 'All',
+      cart: [],
+      discountPercent: 0,
+      taxIncluded: true,
+      paymentMethod: 'CASH',
+      invoiceCounter: 841,
+      heldBills: [],
+      completedInvoices: [],
+      auditLogs: [
+        { time: '08:30:12', code: 'auth.session.login', actor: 'Kasun Perera', detail: 'Shift opened at Counter #01 (Head Office)', sync: 'SYNCED' },
+        { time: '08:31:05', code: 'hw.bridge.init', actor: 'SYSTEM', detail: '80mm Thermal Printer & HID Scanner verified', sync: 'SYNCED' }
+      ],
+      pendingPinAction: null
+    };
+
+    // Sample Retail & Hardware Catalog
+    let products = [
+      { id: 'P1', sku: 'VX-101', name: 'Makita 18V Cordless Drill Driver', category: 'Hardware & Tools', price: 28500, stock: 14 },
+      { id: 'P2', sku: 'VX-102', name: 'Nippon Weatherbond Exterior 4L', category: 'Paints & Resin', price: 9450, stock: 32 },
+      { id: 'P3', sku: 'VX-103', name: 'Epoxy Crystal Clear Resin Kit 1.5kg', category: 'Paints & Resin', price: 4800, stock: 19 },
+      { id: 'P4', sku: 'VX-104', name: 'Schneider 32A MCB Circuit Breaker', category: 'Electronics', price: 1650, stock: 65 },
+      { id: 'P5', sku: 'VX-105', name: 'LED Flood Light 100W IP66 Waterproof', category: 'Electronics', price: 5200, stock: 24 },
+      { id: 'P6', sku: 'VX-106', name: 'Heavy Duty Claw Hammer 16oz Fiberglass', category: 'Hardware & Tools', price: 2150, stock: 28 },
+      { id: 'P7', sku: 'VX-107', name: 'PVC Solvent Cement 500ml Tin', category: 'Hardware & Tools', price: 1290, stock: 45 },
+      { id: 'P8', sku: 'VX-108', name: '80mm Thermal Receipt Paper Roll (Pack 5)', category: 'Accessories', price: 1850, stock: 50 },
+      { id: 'P9', sku: 'VX-109', name: '2D Omni-Directional Barcode Scanner', category: 'Electronics', price: 14500, stock: 8 },
+      { id: 'P10', sku: 'VX-110', name: 'Safety Goggles Anti-Fog Industrial', category: 'Accessories', price: 850, stock: 40 },
+      { id: 'P11', sku: 'VX-111', name: 'Stainless Steel Measuring Tape 5m', category: 'Hardware & Tools', price: 1100, stock: 37 },
+      { id: 'P12', sku: 'VX-112', name: 'Wood Varnish Gloss Mahogany 1L', category: 'Paints & Resin', price: 2750, stock: 21 }
+    ];
+
+    const categories = ['All', 'Hardware & Tools', 'Paints & Resin', 'Electronics', 'Accessories'];
+
+    // =========================================================================
+    // 2. INITIALIZATION & NAVIGATION
+    // =========================================================================
+    function init() {
+      renderCategories();
+      renderProducts();
+      renderCart();
+      renderInventoryTable();
+      renderEditionMatrix();
+      renderAuditLogs();
+      setupKeyboardShortcuts();
+    }
+
+    function switchTab(tabId) {
+      ['pos', 'inventory', 'invoices', 'edition', 'audit'].forEach(id => {
+        document.getElementById(`view-${id}`).classList.add('hidden');
+        const btn = document.getElementById(`nav-${id}`);
+        btn.classList.remove('bg-blue-600/20', 'text-blue-400', 'border', 'border-blue-500/40');
+        btn.classList.add('text-slate-400');
+      });
+      document.getElementById(`view-${tabId}`).classList.remove('hidden');
+      const activeBtn = document.getElementById(`nav-${tabId}`);
+      activeBtn.classList.add('bg-blue-600/20', 'text-blue-400', 'border', 'border-blue-500/40');
+      activeBtn.classList.remove('text-slate-400');
+
+      if (tabId === 'inventory') renderInventoryTable();
+      if (tabId === 'invoices') renderInvoicesView();
+      if (tabId === 'audit') renderAuditLogs();
+    }
+
+    // =========================================================================
+    // 3. EDITION SUPERSET SWITCHER & POLICY GUARD
+    // =========================================================================
+    function switchEdition(tier) {
+      state.edition = tier;
+      const cfg = EDITION_CONFIG[tier];
+      const badge = document.getElementById('editionBadge');
+      badge.textContent = `${tier} EDITION`;
+      
+      // Enforce branch restrictions for Mini Edition
+      const branchSel = document.getElementById('branchSelector');
+      if (tier === 'MINI') {
+        branchSel.value = 'HQ';
+        state.branch = 'HQ';
+        showToast('Mini Edition locked to 1 Branch & 100 SKUs (Policy Guard)', 'amber');
+      } else {
+        showToast(`Switched active license policy to ${cfg.name}`, 'blue');
+      }
+
+      document.getElementById('invEditionName').textContent = tier;
+      document.getElementById('skuMaxLimit').textContent = cfg.sku === Infinity ? 'Unlimited' : cfg.sku;
+      
+      logAudit('license.tier.preview', state.user.name, `Active edition switched to ${cfg.name}`);
+      renderEditionMatrix();
+    }
+
+    function handleBranchChange(branchVal) {
+      if (state.edition === 'MINI' && branchVal !== 'HQ') {
+        document.getElementById('branchSelector').value = 'HQ';
+        showToast('Multi-branch requires Lite, Plus, or Pro Edition!', 'rose');
+        return;
+      }
+      state.branch = branchVal;
+      logAudit('branch.context.switch', state.user.name, `Switched terminal context to ${branchVal}`);
+      showToast(`Active Branch switched to ${branchVal}`, 'blue');
+    }
+
+    // =========================================================================
+    // 4. OFFLINE BILLING ENGINE & OUTBOX QUEUE (VX-20-REC07 / REC09)
+    // =========================================================================
+    function toggleOfflineMode() {
+      state.isOffline = !state.isOffline;
+      const btn = document.getElementById('syncToggleBtn');
+      const dot = document.getElementById('syncDot');
+      const label = document.getElementById('syncLabel');
+      const outboxBadge = document.getElementById('outboxBadge');
+
+      if (state.isOffline) {
+        btn.className = 'flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-medium transition';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        label.textContent = 'Offline Local Mode';
+        showToast('Offline Billing Engine active — transactions queued in Durable Outbox', 'amber');
+        logAudit('sync.mode.offline', 'SYSTEM', 'Network disconnected; local outbox active');
+      } else {
+        btn.className = 'flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-medium transition';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse-fast';
+        label.textContent = 'Online Sync';
+        if (state.outboxCount > 0) {
+          showToast(`Synced ${state.outboxCount} queued offline transactions to Cloud!`, 'emerald');
+          logAudit('sync.outbox.flushed', 'SYSTEM', `Flushed ${state.outboxCount} offline transactions without duplicates`);
+          state.outboxCount = 0;
+          outboxBadge.classList.add('hidden');
+        } else {
+          showToast('Connected to VibeX Central Cloud', 'emerald');
+        }
+      }
+    }
+
+    // =========================================================================
+    // 5. CATALOG & POS BILLING LOGIC
+    // =========================================================================
+    function renderCategories() {
+      const container = document.getElementById('categoryTabs');
+      container.innerHTML = categories.map(cat => {
+        const active = state.selectedCategory === cat;
+        return `<button onclick="selectCategory('${cat}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition ${
+          active 
+            ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20' 
+            : 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800'
+        }">${cat}</button>`;
+      }).join('');
+    }
+
+    function selectCategory(cat) {
+      state.selectedCategory = cat;
+      renderCategories();
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const query = document.getElementById('productSearchInput').value.toLowerCase().trim();
+      const grid = document.getElementById('productGrid');
+      
+      const filtered = products.filter(p => {
+        const matchesCat = state.selectedCategory === 'All' || p.category === state.selectedCategory;
+        const matchesQuery = p.name.toLowerCase().includes(query) || p.sku.toLowerCase().includes(query);
+        return matchesCat && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full py-12 text-center text-slate-500 text-sm">No matching products found for "${query}"</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        const lowStock = p.stock <= 10;
+        return `
+          <button onclick="addToCart('${p.id}')" class="group text-left bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-blue-500/50 rounded-2xl p-3.5 flex flex-col justify-between transition active:scale-[0.98] shadow-sm">
+            <div>
+              <div class="flex items-center justify-between gap-1 mb-1.5">
+                <span class="text-[10px] font-mono font-semibold text-slate-400 bg-slate-850 px-2 py-0.5 rounded-md border border-slate-800">${p.sku}</span>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded-full ${
+                  lowStock ? 'bg-rose-500/15 text-rose-400 border border-rose-500/30' : 'bg-emerald-500/10 text-emerald-400'
+                }">${p.stock} in stock</span>
+              </div>
+              <h3 class="text-xs sm:text-sm font-semibold text-slate-100 group-hover:text-blue-300 line-clamp-2 leading-snug mb-2">${p.name}</h3>
+            </div>
+            <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between">
+              <span class="text-sm font-extrabold font-mono text-white">Rs. ${p.price.toLocaleString()}</span>
+              <span class="w-6 h-6 rounded-lg bg-blue-600/20 text-blue-400 group-hover:bg-blue-600 group-hover:text-white flex items-center justify-center text-sm font-bold transition">+</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function handleSearchEnter(e) {
+      if (e.key === 'Enter') {
+        const query = e.target.value.toLowerCase().trim();
+        if (!query) return;
+        const exact = products.find(p => p.sku.toLowerCase() === query || p.name.toLowerCase().includes(query));
+        if (exact) {
+          addToCart(exact.id);
+          e.target.value = '';
+          renderProducts();
+        }
+      }
+    }
+
+    function addToCart(productId) {
+      const prod = products.find(p => p.id === productId);
+      if (!prod) return;
+      if (prod.stock <= 0) {
+        showToast('Out of stock in selected warehouse!', 'rose');
+        return;
+      }
+
+      const existing = state.cart.find(item => item.id === productId);
+      if (existing) {
+        if (existing.qty >= prod.stock) {
+          showToast('Maximum available stock reached', 'amber');
+          return;
+        }
+        existing.qty += 1;
+      } else {
+        state.cart.push({ id: prod.id, sku: prod.sku, name: prod.name, price: prod.price, qty: 1 });
+      }
+      renderCart();
+    }
+
+    function updateQty(productId, delta) {
+      const idx = state.cart.findIndex(i => i.id === productId);
+      if (idx === -1) return;
+      const prod = products.find(p => p.id === productId);
+      
+      const nextQty = state.cart[idx].qty + delta;
+      if (nextQty <= 0) {
+        state.cart.splice(idx, 1);
+      } else if (prod && nextQty > prod.stock) {
+        showToast('Exceeds available warehouse stock', 'amber');
+        return;
+      } else {
+        state.cart[idx].qty = nextQty;
+      }
+      renderCart();
+    }
+
+    function renderCart() {
+      const container = document.getElementById('cartItemsContainer');
+      if (state.cart.length === 0) {
+        container.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center py-10 px-4 text-slate-500">
+            <svg class="w-10 h-10 mb-2 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+            <p class="text-xs font-medium text-slate-400">Cart is empty</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">Scan barcode or tap any product card to start billing</p>
+          </div>
+        `;
+      } else {
+        container.innerHTML = state.cart.map(item => `
+          <div class="bg-slate-850 border border-slate-800 rounded-xl p-2.5 flex items-center justify-between gap-2">
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-semibold text-white truncate">${item.name}</div>
+              <div class="text-[11px] font-mono text-slate-400">${item.sku} • Rs. ${item.price.toLocaleString()}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="updateQty('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm flex items-center justify-center">-</button>
+              <span class="w-7 text-center font-mono text-xs font-bold text-white">${item.qty}</span>
+              <button onclick="updateQty('${item.id}', 1)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm flex items-center justify-center">+</button>
+            </div>
+            <div class="text-right w-20 shrink-0">
+              <div class="font-mono text-xs font-bold text-emerald-400">${(item.price * item.qty).toLocaleString()}</div>
+            </div>
+          </div>
+        `).join('');
+      }
+      recalculateTotals();
+    }
+
+    function getTotals() {
+      const subtotal = state.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+      const totalQty = state.cart.reduce((sum, item) => sum + item.qty, 0);
+      const discountAmt = Math.round(subtotal * (state.discountPercent / 100));
+      const taxable = subtotal - discountAmt;
+      const taxAmt = state.taxIncluded ? Math.round(taxable * 0.18) : 0;
+      const grandTotal = taxable + taxAmt;
+      return { subtotal, totalQty, discountAmt, taxAmt, grandTotal };
+    }
+
+    function recalculateTotals() {
+      const { subtotal, totalQty, discountAmt, taxAmt, grandTotal } = getTotals();
+      document.getElementById('totalQtyCount').textContent = totalQty;
+      document.getElementById('subtotalDisplay').textContent = `Rs. ${subtotal.toLocaleString()}.00`;
+      document.getElementById('discountDisplay').textContent = `${state.discountPercent}% (Rs. ${discountAmt.toLocaleString()})`;
+      document.getElementById('discountAmountDisplay').textContent = `- Rs. ${discountAmt.toLocaleString()}.00`;
+      document.getElementById('taxAmountDisplay').textContent = `Rs. ${taxAmt.toLocaleString()}.00`;
+      document.getElementById('grandTotalDisplay').textContent = `Rs. ${grandTotal.toLocaleString()}.00`;
+      calculateChange();
+    }
+
+    function toggleTaxMode() {
+      state.taxIncluded = !state.taxIncluded;
+      document.getElementById('taxToggleDisplay').textContent = state.taxIncluded ? 'VAT 18%' : 'Exempt';
+      recalculateTotals();
+    }
+
+    function selectPaymentMethod(method) {
+      state.paymentMethod = method;
+      ['CASH', 'CARD', 'QR', 'CREDIT'].forEach(m => {
+        const btn = document.getElementById(`pay-${m}`);
+        if (m === method) {
+          btn.className = 'pay-method-btn py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold transition';
+        } else {
+          btn.className = 'pay-method-btn py-2 rounded-xl bg-slate-850 text-slate-300 hover:bg-slate-800 border border-slate-700 text-xs font-semibold transition';
+        }
+      });
+      document.getElementById('cashTenderBox').style.display = method === 'CASH' ? 'block' : 'none';
+    }
+
+    function setExactCash() {
+      const { grandTotal } = getTotals();
+      document.getElementById('cashTenderedInput').value = grandTotal;
+      calculateChange();
+    }
+
+    function addCashDenom(amount) {
+      const input = document.getElementById('cashTenderedInput');
+      input.value = (Number(input.value) || 0) + amount;
+      calculateChange();
+    }
+
+    function calculateChange() {
+      const { grandTotal } = getTotals();
+      const tendered = Number(document.getElementById('cashTenderedInput').value) || 0;
+      const change = Math.max(0, tendered - grandTotal);
+      document.getElementById('changeDueDisplay').textContent = `Rs. ${change.toLocaleString()}.00`;
+    }
+
+    // =========================================================================
+    // 6. HIGH-RISK SUPERVISOR PIN APPROVALS (G00-03 / VX-15-REC05)
+    // =========================================================================
+    function openPinModal(reason, onSuccessCallback) {
+      if (state.user.isManager) {
+        onSuccessCallback();
+        return;
+      }
+      state.pendingPinAction = onSuccessCallback;
+      document.getElementById('pinReasonText').textContent = reason;
+      document.getElementById('supervisorPinInput').value = '';
+      document.getElementById('pinErrorMsg').classList.add('hidden');
+      document.getElementById('pinModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('supervisorPinInput').focus(), 100);
+    }
+
+    function closePinModal() {
+      state.pendingPinAction = null;
+      document.getElementById('pinModal').classList.add('hidden');
+    }
+
+    function verifySupervisorPin() {
+      const pin = document.getElementById('supervisorPinInput').value;
+      if (pin === '1234') {
+        const cb = state.pendingPinAction;
+        closePinModal();
+        if (cb) cb();
+      } else {
+        document.getElementById('pinErrorMsg').classList.remove('hidden');
+      }
+    }
+
+    function requestVoidBill() {
+      if (state.cart.length === 0) {
+        showToast('Cart is already empty', 'slate');
+        return;
+      }
+      openPinModal('Voiding active invoice requires Manager PIN.', () => {
+        logAudit('pos.invoice.void', `${state.user.name} (Approved: Manager)`, `Voided draft invoice INV-2026-00${state.invoiceCounter}`);
+        state.cart = [];
+        state.discountPercent = 0;
+        document.getElementById('cashTenderedInput').value = '';
+        renderCart();
+        showToast('Invoice voided & recorded in immutable audit trail', 'amber');
+      });
+    }
+
+    function openDiscountModal() {
+      document.getElementById('discountModal').classList.remove('hidden');
+    }
+
+    function applyDiscountValue(pct) {
+      if (isNaN(pct) || pct < 0 || pct > 100) return;
+      document.getElementById('discountModal').classList.add('hidden');
+      if (pct > 10) {
+        openPinModal(`Applying ${pct}% discount (>10% cashier cap) requires Manager PIN.`, () => {
+          state.discountPercent = pct;
+          recalculateTotals();
+          logAudit('pos.discount.override', `${state.user.name} (Approved: Manager)`, `Applied ${pct}% override discount`);
+          showToast(`Override discount (${pct}%) authorized`, 'emerald');
+        });
+      } else {
+        state.discountPercent = pct;
+        recalculateTotals();
+        showToast(`Applied ${pct}% standard discount`, 'blue');
+      }
+    }
+
+    // =========================================================================
+    // 7. HOLD BILL, CHECKOUT & SILENT RECEIPT PRINT (VX-17 / VX-18)
+    // =========================================================================
+    function holdCurrentBill() {
+      if (state.cart.length === 0) {
+        showToast('Add items before holding a bill', 'amber');
+        return;
+      }
+      const { grandTotal } = getTotals();
+      state.heldBills.push({
+        id: `HOLD-${Math.floor(100 + Math.random() * 900)}`,
+        time: new Date().toLocaleTimeString(),
+        items: JSON.parse(JSON.stringify(state.cart)),
+        total: grandTotal
+      });
+      state.cart = [];
+      state.discountPercent = 0;
+      renderCart();
+      updateHeldBadge();
+      logAudit('pos.invoice.hold', state.user.name, 'Placed active cart into Held Bills queue');
+      showToast('Bill placed on hold [F4]', 'amber');
+    }
+
+    function updateHeldBadge() {
+      const badge = document.getElementById('heldCountBadge');
+      if (state.heldBills.length > 0) {
+        badge.textContent = state.heldBills.length;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function completeSale() {
+      if (state.cart.length === 0) {
+        showToast('Cart is empty! Add items to checkout.', 'rose');
+        return;
+      }
+      const { subtotal, discountAmt, taxAmt, grandTotal } = getTotals();
+      const tendered = state.paymentMethod === 'CASH' ? (Number(document.getElementById('cashTenderedInput').value) || grandTotal) : grandTotal;
+      
+      if (state.paymentMethod === 'CASH' && tendered < grandTotal) {
+        showToast('Cash tendered is less than Grand Total!', 'rose');
+        return;
+      }
+
+      // Deduct stock
+      state.cart.forEach(cItem => {
+        const prod = products.find(p => p.id === cItem.id);
+        if (prod) prod.stock = Math.max(0, prod.stock - cItem.qty);
+      });
+
+      const invNo = `INV-2026-00${state.invoiceCounter}`;
+      const change = Math.max(0, tendered - grandTotal);
+      const syncStatus = state.isOffline ? 'QUEUED_OUTBOX' : 'SYNCED';
+
+      if (state.isOffline) {
+        state.outboxCount += 1;
+        const outboxBadge = document.getElementById('outboxBadge');
+        outboxBadge.textContent = state.outboxCount;
+        outboxBadge.classList.remove('hidden');
+      }
+
+      const completedRecord = {
+        invNo,
+        date: new Date().toLocaleString(),
+        cashier: state.user.name,
+        payMethod: state.paymentMethod,
+        items: JSON.parse(JSON.stringify(state.cart)),
+        subtotal, discountAmt, taxAmt, grandTotal, tendered, change,
+        syncStatus
+      };
+      state.completedInvoices.unshift(completedRecord);
+
+      logAudit('pos.invoice.create', state.user.name, `Completed ${invNo} (Rs. ${grandTotal.toLocaleString()}) via ${state.paymentMethod}`, syncStatus);
+
+      // Show 80mm Thermal Receipt Preview
+      showReceiptPreview(completedRecord);
+
+      // Reset cart for next customer
+      state.invoiceCounter += 1;
+      document.getElementById('currentInvoiceNo').textContent = `INV-2026-00${state.invoiceCounter}`;
+      state.cart = [];
+      state.discountPercent = 0;
+      document.getElementById('cashTenderedInput').value = '';
+      renderProducts();
+      renderCart();
+    }
+
+    function showReceiptPreview(inv) {
+      document.getElementById('recInvNo').textContent = inv.invNo;
+      document.getElementById('recDate').textContent = inv.date;
+      document.getElementById('recCashier').textContent = inv.cashier;
+      document.getElementById('recPayMethod').textContent = inv.payMethod;
+      document.getElementById('recSub').textContent = inv.subtotal.toLocaleString() + '.00';
+      document.getElementById('recDisc').textContent = '-' + inv.discountAmt.toLocaleString() + '.00';
+      document.getElementById('recTax').textContent = inv.taxAmt.toLocaleString() + '.00';
+      document.getElementById('recTotal').textContent = inv.grandTotal.toLocaleString() + '.00';
+      document.getElementById('recTendered').textContent = inv.tendered.toLocaleString() + '.00';
+      document.getElementById('recChange').textContent = inv.change.toLocaleString() + '.00';
+
+      document.getElementById('recLineItems').innerHTML = inv.items.map(i => `
+        <div class="flex justify-between">
+          <span class="truncate pr-2">${i.name} x${i.qty}</span>
+          <span class="shrink-0">${(i.price * i.qty).toLocaleString()}.00</span>
+        </div>
+      `).join('');
+
+      document.getElementById('receiptModal').classList.remove('hidden');
+    }
+
+    function closeReceiptModal() {
+      document.getElementById('receiptModal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 8. SECONDARY VIEWS & HELPERS
+    // =========================================================================
+    function renderInventoryTable() {
+      document.getElementById('skuUsedCount').textContent = products.length;
+      const body = document.getElementById('inventoryTableBody');
+      body.innerHTML = products.map(p => `
+        <tr class="hover:bg-slate-850/70">
+          <td class="py-3 px-4 font-mono text-blue-400">${p.sku}</td>
+          <td class="py-3 px-4 font-medium text-white">${p.name}</td>
+          <td class="py-3 px-4 text-slate-400">${p.category}</td>
+          <td class="py-3 px-4 text-right font-mono text-slate-200">Rs. ${p.price.toLocaleString()}</td>
+          <td class="py-3 px-4 text-right font-mono font-bold ${p.stock <= 10 ? 'text-rose-400' : 'text-emerald-400'}">${p.stock}</td>
+          <td class="py-3 px-4 text-center">
+            <button onclick="restockItem('${p.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 font-semibold">+10 Stock</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function restockItem(id) {
+      const p = products.find(x => x.id === id);
+      if (p) {
+        p.stock += 10;
+        logAudit('inventory.stock.adjust', state.user.name, `Added +10 units to ${p.sku}`);
+        renderInventoryTable();
+        renderProducts();
+        showToast(`Restocked +10 units for ${p.sku}`, 'emerald');
+      }
+    }
+
+    function addNewDemoProduct() {
+      const maxSku = EDITION_CONFIG[state.edition].sku;
+      if (products.length >= maxSku) {
+        showToast(`Edition Quota Reached! Upgrade from ${state.edition} to add more SKUs.`, 'rose');
+        return;
+      }
+      const nextNum = 101 + products.length;
+      products.unshift({
+        id: 'P' + Date.now(),
+        sku: `VX-${nextNum}`,
+        name: `Industrial Angle Grinder 4" (New SKU #${nextNum})`,
+        category: 'Hardware & Tools',
+        price: 11800,
+        stock: 15
+      });
+      logAudit('catalog.sku.create', state.user.name, `Created SKU VX-${nextNum}`);
+      renderInventoryTable();
+      renderProducts();
+      showToast(`Created SKU VX-${nextNum}`, 'emerald');
+    }
+
+    function renderInvoicesView() {
+      const heldEl = document.getElementById('heldBillsList');
+      if (state.heldBills.length === 0) {
+        heldEl.innerHTML = `<p class="text-slate-500 py-4 text-center">No held bills in queue.</p>`;
+      } else {
+        heldEl.innerHTML = state.heldBills.map((h, i) => `
+          <div class="flex items-center justify-between p-3 rounded-xl bg-slate-850 border border-slate-800">
+            <div>
+              <div class="font-mono font-bold text-amber-400">${h.id} <span class="text-slate-500 font-normal">• ${h.time}</span></div>
+              <div class="text-slate-300">${h.items.length} items — Rs. ${h.total.toLocaleString()}</div>
+            </div>
+            <button onclick="resumeHeldBill(${i})" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-bold">Resume</button>
+          </div>
+        `).join('');
+      }
+
+      const compEl = document.getElementById('completedInvoicesList');
+      if (state.completedInvoices.length === 0) {
+        compEl.innerHTML = `<p class="text-slate-500 py-4 text-center">No completed invoices in this session yet.</p>`;
+      } else {
+        compEl.innerHTML = state.completedInvoices.map((inv, idx) => `
+          <div class="flex items-center justify-between p-3 rounded-xl bg-slate-850 border border-slate-800">
+            <div>
+              <div class="font-mono font-bold text-white">${inv.invNo} <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-emerald-400">${inv.syncStatus}</span></div>
+              <div class="text-slate-400">${inv.date} • Rs. ${inv.grandTotal.toLocaleString()}</div>
+            </div>
+            <button onclick="showReceiptPreview(state.completedInvoices[${idx}])" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-blue-400 font-semibold">Receipt</button>
+          </div>
+        `).join('');
+      }
+    }
+
+    function resumeHeldBill(index) {
+      const held = state.heldBills.splice(index, 1)[0];
+      state.cart = held.items;
+      updateHeldBadge();
+      switchTab('pos');
+      renderCart();
+      showToast(`Resumed ${held.id}`, 'blue');
+    }
+
+    function renderEditionMatrix() {
+      const container = document.getElementById('editionCardsContainer');
+      container.innerHTML = Object.entries(EDITION_CONFIG).map(([key, cfg]) => {
+        const isCurrent = state.edition === key;
+        return `
+          <div class="rounded-2xl p-5 border transition ${isCurrent ? 'bg-slate-900 border-blue-500 shadow-lg shadow-blue-500/10' : 'bg-slate-900/60 border-slate-800'}">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-base font-extrabold text-white">${cfg.name}</span>
+              ${isCurrent ? '<span class="px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-400 text-[10px] font-bold">ACTIVE</span>' : ''}
+            </div>
+            <ul class="space-y-2 text-xs text-slate-300 font-mono mb-4">
+              <li class="flex justify-between"><span>Max SKUs:</span><strong class="text-white">${cfg.sku === Infinity ? 'Unlimited' : cfg.sku}</strong></li>
+              <li class="flex justify-between"><span>Staff Logins:</span><strong class="text-white">${cfg.staff === Infinity ? 'Unlimited' : cfg.staff}</strong></li>
+              <li class="flex justify-between"><span>Branches:</span><strong class="text-white">${cfg.branches}</strong></li>
+              <li class="flex justify-between"><span>Counters:</span><strong class="text-white">${cfg.counters}</strong></li>
+              <li class="flex justify-between"><span>Warehouses:</span><strong class="text-white">${cfg.warehouses === Infinity ? 'Unlimited' : cfg.warehouses}</strong></li>
+            </ul>
+            <button onclick="document.getElementById('editionSelector').value='${key}'; switchEdition('${key}')" class="w-full py-2 rounded-xl text-xs font-bold transition ${
+              isCurrent ? 'bg-blue-600 text-white' : 'bg-slate-800 hover:bg-slate-700 text-slate-300'
+            }">
+              ${isCurrent ? 'Currently Active' : `Activate ${key}`}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function logAudit(code, actor, detail, sync = 'SYNCED') {
+      state.auditLogs.unshift({
+        time: new Date().toTimeString().split(' ')[0],
+        code,
+        actor,
+        detail,
+        sync: state.isOffline ? 'QUEUED' : sync
+      });
+    }
+
+    function renderAuditLogs() {
+      const body = document.getElementById('auditLogTableBody');
+      body.innerHTML = state.auditLogs.map(log => `
+        <tr class="hover:bg-slate-850/60">
+          <td class="py-2.5 px-4 text-slate-400">${log.time}</td>
+          <td class="py-2.5 px-4 text-blue-400">${log.code}</td>
+          <td class="py-2.5 px-4 text-slate-200">${log.actor}</td>
+          <td class="py-2.5 px-4 text-slate-300 font-sans">${log.detail}</td>
+          <td class="py-2.5 px-4">
+            <span class="px-2 py-0.5 rounded text-[10px] ${log.sync === 'SYNCED' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-amber-500/15 text-amber-400'}">${log.sync}</span>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openUserSwitchModal() {
+      document.getElementById('userSwitchModal').classList.remove('hidden');
+    }
+
+    function switchStaff(name, role, initial, isManager) {
+      state.user = { name, role, initial, isManager };
+      document.getElementById('activeUserName').textContent = name;
+      document.getElementById('activeUserRole').textContent = role;
+      document.getElementById('userAvatar').textContent = initial;
+      document.getElementById('userSwitchModal').classList.add('hidden');
+      logAudit('auth.user.switch', name, `Quick-switched operator to ${name} (${role})`);
+      showToast(`Switched user to ${name} (${role})`, 'blue');
+    }
+
+    function openCustomItemModal() {
+      document.getElementById('customItemName').value = '';
+      document.getElementById('customItemPrice').value = '';
+      document.getElementById('customItemModal').classList.remove('hidden');
+    }
+
+    function confirmCustomItem() {
+      const name = document.getElementById('customItemName').value.trim();
+      const price = Number(document.getElementById('customItemPrice').value);
+      if (!name || isNaN(price) || price <= 0) {
+        showToast('Enter valid item name and price', 'rose');
+        return;
+      }
+      state.cart.push({ id: 'CUSTOM-' + Date.now(), sku: 'OPEN-ITEM', name, price, qty: 1 });
+      document.getElementById('customItemModal').classList.add('hidden');
+      renderCart();
+    }
+
+    function triggerCashDrawer() {
+      logAudit('hw.drawer.open', state.user.name, 'Manual kick pulse sent to RJ11 Cash Drawer');
+      showToast('Cash Drawer Opened (RJ11 Kick Pulse Sent) [F8]', 'amber');
+    }
+
+    function updateCustomerInfo() {
+      const val = document.getElementById('customerSelector').value;
+      if (val !== 'walkin') {
+        showToast('Customer account & credit limit attached to invoice', 'blue');
+      }
+    }
+
+    function showToast(message, color = 'blue') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        blue: 'bg-slate-900 border-blue-500/50 text-blue-200',
+        emerald: 'bg-slate-900 border-emerald-500/50 text-emerald-200',
+        amber: 'bg-slate-900 border-amber-500/50 text-amber-200',
+        rose: 'bg-slate-900 border-rose-500/50 text-rose-200',
+        slate: 'bg-slate-900 border-slate-700 text-slate-200'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-xl text-xs font-medium transition-all duration-300 ${colors[color] || colors.blue}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    function setupKeyboardShortcuts() {
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'F1') {
+          e.preventDefault();
+          switchTab('pos');
+          document.getElementById('productSearchInput').focus();
+        } else if (e.key === 'F2') {
+          e.preventDefault();
+          openDiscountModal();
+        } else if (e.key === 'F4') {
+          e.preventDefault();
+          holdCurrentBill();
+        } else if (e.key === 'F8') {
+          e.preventDefault();
+          triggerCashDrawer();
+        } else if (e.key === 'F12') {
+          e.preventDefault();
+          completeSale();
+        } else if (e.key === 'Escape') {
+          closeReceiptModal();
+          closePinModal();
+          document.getElementById('discountModal').classList.add('hidden');
+          document.getElementById('userSwitchModal').classList.add('hidden');
+          document.getElementById('customItemModal').classList.add('hidden');
+        }
+      });
+    }
+
+    window.onload = init;
+  </script>
+</body>
+</html>

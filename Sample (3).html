@@ -1,0 +1,1772 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VibeX Pro POS — Unified Retail & Cashier Workspace</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & 6 APPEARANCE THEMES
+       ========================================================================= */
+    :root {
+      --bg-app: #0b1120;
+      --bg-panel: #111827;
+      --bg-card: #1e293b;
+      --bg-subtle: #0f172a;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-color: #1e293b;
+      --border-strong: #334155;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --info: #38bdf8;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --radius-card: 14px;
+      --radius-btn: 10px;
+      --font-stack: 'Inter', 'Noto Sans Sinhala', system-ui, -apple-system, sans-serif;
+    }
+
+    /* Theme 2: Simple Light */
+    body.theme-light {
+      --bg-app: #f1f5f9;
+      --bg-panel: #ffffff;
+      --bg-card: #f8fafc;
+      --bg-subtle: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-color: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --accent: #059669;
+      --accent-hover: #047857;
+      --accent-soft: rgba(5, 150, 105, 0.12);
+    }
+
+    /* Theme 3: Classic 98 */
+    body.theme-classic {
+      --bg-app: #c0c0c0;
+      --bg-panel: #dfdfdf;
+      --bg-card: #ffffff;
+      --bg-subtle: #b8b8b8;
+      --text-main: #000000;
+      --text-muted: #333333;
+      --border-color: #808080;
+      --border-strong: #404040;
+      --accent: #000080;
+      --accent-hover: #000066;
+      --accent-soft: rgba(0, 0, 128, 0.14);
+      --radius-card: 2px;
+      --radius-btn: 2px;
+    }
+
+    /* Theme 4: Compact Retail */
+    body.theme-compact {
+      --bg-app: #090d16;
+      --bg-panel: #0f172a;
+      --bg-card: #162033;
+      --bg-subtle: #0b1221;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border-color: #1e293b;
+      --border-strong: #2d3f59;
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --accent-soft: rgba(2, 132, 199, 0.16);
+      --radius-card: 8px;
+      --radius-btn: 6px;
+    }
+
+    /* Theme 5: Touch Tiles */
+    body.theme-touch {
+      --bg-app: #0f172a;
+      --bg-panel: #1e293b;
+      --bg-card: #273549;
+      --bg-subtle: #162032;
+      --text-main: #ffffff;
+      --text-muted: #cbd5e1;
+      --border-color: #334155;
+      --border-strong: #475569;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --accent-soft: rgba(99, 102, 241, 0.18);
+      --radius-card: 18px;
+      --radius-btn: 14px;
+    }
+
+    /* Theme 6: Mono Simple */
+    body.theme-mono {
+      --bg-app: #f4f4f5;
+      --bg-panel: #ffffff;
+      --bg-card: #fafafa;
+      --bg-subtle: #e4e4e7;
+      --text-main: #18181b;
+      --text-muted: #52525b;
+      --border-color: #d4d4d8;
+      --border-strong: #a1a1aa;
+      --accent: #18181b;
+      --accent-hover: #27272a;
+      --accent-soft: rgba(24, 24, 27, 0.1);
+      --radius-card: 8px;
+      --radius-btn: 6px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-stack);
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      transition: background-color 0.2s ease, color 0.2s ease;
+      overflow-x: hidden;
+    }
+
+    .vx-panel {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-card);
+    }
+
+    .vx-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-btn);
+    }
+
+    .vx-muted { color: var(--text-muted); }
+
+    .vx-btn {
+      border-radius: var(--radius-btn);
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+    .vx-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background-color: var(--bg-subtle);
+    }
+    .vx-btn:active:not(:disabled) { transform: scale(0.98); }
+    .vx-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+
+    .vx-btn-primary {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .vx-btn-primary:hover:not(:disabled) {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    /* POS Layout Modes */
+    .layout-classic .pos-main-grid {
+      grid-template-columns: 1fr 380px !important;
+    }
+    .layout-classic .pos-product-grid {
+      display: none !important;
+    }
+    .layout-visual .pos-main-grid {
+      grid-template-columns: 1fr 440px !important;
+    }
+    .layout-visual .pos-product-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+    .layout-compact .vx-panel {
+      padding: 10px !important;
+    }
+    .layout-compact .pos-tile {
+      padding: 8px !important;
+    }
+    .layout-restaurant .pos-slot-pill {
+      border-style: dashed;
+    }
+
+    body.theme-touch .pos-tile {
+      min-height: 112px;
+      padding: 14px;
+    }
+    body.theme-touch .vx-btn {
+      padding-top: 10px;
+      padding-bottom: 10px;
+    }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 9999px; }
+
+    /* 80mm Thermal Receipt Styling */
+    .thermal-paper {
+      width: 320px;
+      max-width: 100%;
+      margin: 0 auto;
+      background: #ffffff;
+      color: #0f172a;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.45;
+      padding: 16px 14px;
+      border-radius: 8px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+    .thermal-divider {
+      border-top: 1px dashed #64748b;
+      margin: 8px 0;
+    }
+  </style>
+</head>
+<body class="theme-midnight min-h-screen flex flex-col select-none">
+
+  <!-- =======================================================================
+       TOP HEADER BAR: BRAND, EDITION SWITCHER, THEMES, SYNC & CATALOG
+       ======================================================================= -->
+  <header class="vx-panel rounded-none border-x-0 border-t-0 px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 sticky top-0 z-30">
+    <!-- Brand & Active Operator -->
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center font-extrabold text-emerald-400 text-lg tracking-tight">
+        VX
+      </div>
+      <div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="font-bold text-base sm:text-lg tracking-tight">VibeX Pro POS</span>
+          <span id="editionQuotaBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+            Pro • Unlimited SKUs • 10 Slots
+          </span>
+        </div>
+        <p class="text-xs vx-muted">
+          <span id="sinhalaSubtitle">කැෂියර් පද්ධතිය • </span>
+          <span id="operatorLabel" class="font-medium">Kasun (Cashier)</span> • <span id="branchLabel">Main Branch</span>
+        </p>
+      </div>
+    </div>
+
+    <!-- Center/Right Controls: Edition, Theme, Sync Outbox, Catalog & Modals -->
+    <div class="flex items-center gap-2 flex-wrap">
+      <!-- 1. Superset Edition Switcher -->
+      <div class="flex items-center gap-1.5 vx-card px-2.5 py-1">
+        <label for="editionSelect" class="text-[11px] font-semibold vx-muted">Edition:</label>
+        <select id="editionSelect" class="bg-transparent text-xs font-bold focus:outline-none cursor-pointer">
+          <option value="Pro" selected>Pro (∞ SKU / 10 Slots)</option>
+          <option value="Plus">Plus (5,000 SKU / 5 Slots)</option>
+          <option value="Lite">Lite (2,500 SKU / 3 Slots)</option>
+          <option value="Mini">Mini (100 SKU / 1 Slot • No Card)</option>
+        </select>
+      </div>
+
+      <!-- 2. 6 Appearance Themes -->
+      <div class="flex items-center gap-1.5 vx-card px-2.5 py-1">
+        <label for="themeSelect" class="text-[11px] font-semibold vx-muted">Theme:</label>
+        <select id="themeSelect" class="bg-transparent text-xs font-semibold focus:outline-none cursor-pointer">
+          <option value="theme-midnight" selected>Midnight Blue</option>
+          <option value="theme-light">Simple Light</option>
+          <option value="theme-classic">Classic 98</option>
+          <option value="theme-compact">Compact Retail</option>
+          <option value="theme-touch">Touch Tiles</option>
+          <option value="theme-mono">Mono Simple</option>
+        </select>
+      </div>
+
+      <!-- 4. Online / Offline Sync & Durable Outbox Toggle -->
+      <button id="syncToggleBtn" type="button" onclick="toggleSyncMode()" class="vx-btn px-3 py-1.5 text-xs flex items-center gap-2">
+        <span id="syncDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span>
+        <span id="syncStatusText">Online Sync</span>
+        <span id="outboxBadge" class="hidden px-1.5 py-0.2 rounded-full bg-amber-500 text-slate-950 font-extrabold text-[11px]">0</span>
+      </button>
+
+      <!-- 7. VX-01–25 Module & Feature Catalog (Ctrl+K) -->
+      <button type="button" onclick="openCatalogModal()" class="vx-btn px-3 py-1.5 text-xs flex items-center gap-1.5">
+        <span>📚 VX-01–25</span>
+        <kbd class="text-[10px] px-1.5 py-0.5 rounded bg-black/20">Ctrl+K</kbd>
+      </button>
+
+      <!-- Switch Operator / Role -->
+      <button type="button" onclick="openSwitchOperatorModal()" class="vx-btn px-2.5 py-1.5 text-xs">
+        👤 Role
+      </button>
+    </div>
+  </header>
+
+  <!-- =======================================================================
+       WORKSPACE NAVIGATION TABS (CASHIER POS, INVENTORY & AUDIT LOG)
+       ======================================================================= -->
+  <div class="px-3 sm:px-5 pt-2.5 flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-1.5 flex-wrap">
+      <button id="tab-pos" type="button" onclick="switchWorkspaceTab('pos')" class="vx-btn vx-btn-primary px-3.5 py-1.5 text-xs sm:text-sm">
+        🧾 POS Cashier (කැෂියර්)
+      </button>
+      <button id="tab-inventory" type="button" onclick="switchWorkspaceTab('inventory')" class="vx-btn px-3.5 py-1.5 text-xs sm:text-sm">
+        📦 Stock & Catalog (<span id="skuCountTab">8</span>)
+      </button>
+      <button id="tab-audit" type="button" onclick="switchWorkspaceTab('audit')" class="vx-btn px-3.5 py-1.5 text-xs sm:text-sm">
+        🛡️ Audit & Sync Log (<span id="auditCountTab">3</span>)
+      </button>
+    </div>
+
+    <!-- Quick Action Modals Triggers -->
+    <div class="flex items-center gap-1.5 flex-wrap">
+      <button type="button" onclick="openNewProductModal()" class="vx-btn px-2.5 py-1.5 text-xs">+ New Product</button>
+      <button type="button" onclick="openReceiveStockModal()" class="vx-btn px-2.5 py-1.5 text-xs">+ Receive Stock (GRN)</button>
+      <button type="button" onclick="openNewCustomerModal()" class="vx-btn px-2.5 py-1.5 text-xs">+ New Customer</button>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       LIVE KPI STRIP (UPDATES ON CHECKOUT & OFFLINE OUTBOX SYNC)
+       ======================================================================= -->
+  <section aria-label="Live POS KPIs" class="px-3 sm:px-5 py-2.5 grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+    <div class="vx-panel px-3.5 py-2.5 flex items-center justify-between">
+      <div>
+        <p class="text-[11px] uppercase tracking-wider vx-muted font-semibold">Today's Sales / අද විකුණුම්</p>
+        <p id="kpiSales" class="text-lg sm:text-xl font-extrabold text-emerald-400 mt-0.5">LKR 126,850.00</p>
+      </div>
+      <span class="text-xl">💰</span>
+    </div>
+    <div class="vx-panel px-3.5 py-2.5 flex items-center justify-between">
+      <div>
+        <p class="text-[11px] uppercase tracking-wider vx-muted font-semibold">Bills / බිල්පත්</p>
+        <p id="kpiBills" class="text-lg sm:text-xl font-extrabold mt-0.5">148</p>
+      </div>
+      <span class="text-xl">🧾</span>
+    </div>
+    <div class="vx-panel px-3.5 py-2.5 flex items-center justify-between">
+      <div>
+        <p class="text-[11px] uppercase tracking-wider vx-muted font-semibold">Low Stock / අඩු තොග</p>
+        <p id="kpiLowStock" class="text-lg sm:text-xl font-extrabold text-amber-400 mt-0.5">1</p>
+      </div>
+      <span class="text-xl">⚠️</span>
+    </div>
+    <div class="vx-panel px-3.5 py-2.5 flex items-center justify-between">
+      <div>
+        <p class="text-[11px] uppercase tracking-wider vx-muted font-semibold">Outbox Queue / Sync</p>
+        <p id="kpiOutbox" class="text-lg sm:text-xl font-extrabold text-sky-400 mt-0.5">0 Pending</p>
+      </div>
+      <span class="text-xl">🔄</span>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       VIEW 1: POS CASHIER WORKSPACE (BILL SLOTS, CART, PRODUCTS & KEYPAD)
+       ======================================================================= -->
+  <main id="view-pos" class="flex-1 px-3 sm:px-5 pb-4 flex flex-col gap-3">
+    <!-- Bill Slots (1–10) & 5 POS Layout Switcher -->
+    <div class="vx-panel px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 flex-wrap" id="billSlotsContainer" aria-label="Bill Slots 1 to 10"></div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button type="button" onclick="createNewBillSlot()" class="vx-btn px-2.5 py-1 text-xs">+ Bill <kbd class="opacity-70">[F10]</kbd></button>
+        <button type="button" onclick="holdCurrentBill()" class="vx-btn px-2.5 py-1 text-xs">Hold <kbd class="opacity-70">[F6]</kbd></button>
+        <button type="button" onclick="recallHeldBill()" class="vx-btn px-2.5 py-1 text-xs">Recall <kbd class="opacity-70">[F7]</kbd></button>
+
+        <div class="flex items-center gap-1 vx-card px-2 py-1">
+          <label for="posLayoutSelect" class="text-[11px] vx-muted font-semibold">Layout:</label>
+          <select id="posLayoutSelect" onchange="changePosLayout(this.value)" class="bg-transparent text-xs font-bold focus:outline-none cursor-pointer">
+            <option value="layout-hybrid" selected>Hybrid</option>
+            <option value="layout-classic">Classic Billing</option>
+            <option value="layout-visual">Visual Product</option>
+            <option value="layout-compact">Compact Cashier</option>
+            <option value="layout-restaurant">Restaurant Order</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main 2-Column Cashier Grid -->
+    <div class="pos-main-grid grid grid-cols-1 lg:grid-cols-12 gap-3 flex-1 min-h-[520px]">
+      <!-- LEFT COLUMN (7 cols): Search/Barcode, Customer, Cart Table & Totals -->
+      <div class="lg:col-span-7 vx-panel p-3.5 flex flex-col justify-between gap-3">
+        <!-- Search / Barcode Input + Customer Selector -->
+        <div class="flex flex-col sm:flex-row gap-2">
+          <div class="relative flex-1">
+            <input
+              id="posSearchInput"
+              type="text"
+              placeholder="Scan barcode / type item name or code (F1 / F2)..."
+              oninput="handlePosSearch(this.value)"
+              onkeydown="handlePosSearchKeydown(event)"
+              class="w-full vx-card px-3.5 py-2 text-sm focus:outline-none focus:border-emerald-500"
+            />
+          </div>
+          <select id="customerSelect" onchange="activeCustomer = this.value" class="vx-card px-3 py-2 text-xs sm:text-sm font-semibold">
+            <option value="Walk-in Customer">🚶 Walk-in Customer</option>
+            <option value="Nimal Perera (CR-01)">💳 Nimal Perera (CR-01)</option>
+            <option value="Chamara Stores (CR-02)">🏪 Chamara Stores (CR-02)</option>
+            <option value="Dilani Fernando (VIP)">⭐ Dilani Fernando (VIP)</option>
+          </select>
+        </div>
+
+        <!-- Cart Table -->
+        <div class="flex-1 overflow-auto vx-card min-h-[210px] max-h-[320px]">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead class="sticky top-0 z-10" style="background-color: var(--bg-subtle);">
+              <tr class="border-b" style="border-color: var(--border-color);">
+                <th class="py-2 px-3 font-semibold vx-muted">Item / භාණ්ඩය</th>
+                <th class="py-2 px-2 font-semibold vx-muted text-center">Qty</th>
+                <th class="py-2 px-2 font-semibold vx-muted text-right">Price</th>
+                <th class="py-2 px-2 font-semibold vx-muted text-right">Disc</th>
+                <th class="py-2 px-3 font-semibold vx-muted text-right">Total</th>
+                <th class="py-2 px-2 text-center"></th>
+              </tr>
+            </thead>
+            <tbody id="cartTableBody"></tbody>
+          </table>
+        </div>
+
+        <!-- Cart Summary & Action Strip -->
+        <div class="space-y-2.5">
+          <div class="vx-card p-3 space-y-1.5 text-xs sm:text-sm">
+            <div class="flex justify-between vx-muted">
+              <span>Subtotal (උප එකතුව)</span>
+              <span id="cartSubtotal" class="font-semibold">LKR 0.00</span>
+            </div>
+            <div class="flex justify-between text-amber-400">
+              <span>Item Discounts (වට්ටම්)</span>
+              <span id="cartDiscount" class="font-semibold">- LKR 0.00</span>
+            </div>
+            <div class="flex justify-between items-baseline pt-1.5 border-t text-base sm:text-xl font-extrabold" style="border-color: var(--border-color);">
+              <span>NET TOTAL / මුළු මුදල</span>
+              <span id="cartNetTotal" class="text-emerald-400">LKR 0.00</span>
+            </div>
+          </div>
+
+          <!-- High-Risk & Quick Cart Controls -->
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 text-xs">
+            <button type="button" onclick="setPadMode('qty')" class="vx-btn py-2 px-2">Qty <kbd class="opacity-70">[F4]</kbd></button>
+            <button type="button" onclick="setPadMode('discount')" class="vx-btn py-2 px-2 text-amber-400">Discount <kbd class="opacity-70">[F5]</kbd></button>
+            <button type="button" onclick="removeSelectedCartItem()" class="vx-btn py-2 px-2 text-rose-400">Remove <kbd class="opacity-70">[Del]</kbd></button>
+            <button type="button" onclick="openReceiptModal(buildCurrentDraftReceipt())" class="vx-btn py-2 px-2 text-sky-400">80mm Bill <kbd class="opacity-70">[F9]</kbd></button>
+            <button type="button" onclick="requestVoidCurrentBill()" class="vx-btn py-2 px-2 bg-rose-500/15 border-rose-500/40 text-rose-400 font-bold">Void Bill (PIN)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN (5 cols): Categories, Product Grid, Keypad & Checkout -->
+      <div class="lg:col-span-5 vx-panel p-3.5 flex flex-col justify-between gap-3">
+        <!-- Category Pills -->
+        <div id="categoryPills" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
+
+        <!-- Product Tiles Grid -->
+        <div id="productGrid" class="pos-product-grid grid grid-cols-2 sm:grid-cols-3 gap-2 overflow-y-auto max-h-[220px] pr-0.5"></div>
+
+        <!-- Numeric Keypad + Payment Methods + Pay Button -->
+        <div class="space-y-2.5 pt-2 border-t" style="border-color: var(--border-color);">
+          <!-- Keypad Mode Indicator & Input Display -->
+          <div class="flex items-center justify-between vx-card px-3 py-1.5 text-xs">
+            <span id="padModeLabel" class="font-bold text-emerald-400 uppercase">Mode: Set Quantity</span>
+            <span id="padDisplayValue" class="font-mono font-extrabold text-sm">0</span>
+          </div>
+
+          <!-- Numeric Pad -->
+          <div class="grid grid-cols-4 gap-1.5 text-xs sm:text-sm font-bold">
+            <button type="button" onclick="pressPad('7')" class="vx-btn py-2">7</button>
+            <button type="button" onclick="pressPad('8')" class="vx-btn py-2">8</button>
+            <button type="button" onclick="pressPad('9')" class="vx-btn py-2">9</button>
+            <button type="button" onclick="pressPad('back')" class="vx-btn py-2 text-amber-400">⌫</button>
+
+            <button type="button" onclick="pressPad('4')" class="vx-btn py-2">4</button>
+            <button type="button" onclick="pressPad('5')" class="vx-btn py-2">5</button>
+            <button type="button" onclick="pressPad('6')" class="vx-btn py-2">6</button>
+            <button type="button" onclick="pressPad('clear')" class="vx-btn py-2 text-rose-400">C</button>
+
+            <button type="button" onclick="pressPad('1')" class="vx-btn py-2">1</button>
+            <button type="button" onclick="pressPad('2')" class="vx-btn py-2">2</button>
+            <button type="button" onclick="pressPad('3')" class="vx-btn py-2">3</button>
+            <button type="button" onclick="applyPadValue()" class="vx-btn vx-btn-primary py-2">Apply</button>
+
+            <button type="button" onclick="pressPad('0')" class="vx-btn py-2 col-span-2">0</button>
+            <button type="button" onclick="pressPad('.')" class="vx-btn py-2">.</button>
+            <button type="button" onclick="pressPad('00')" class="vx-btn py-2">00</button>
+          </div>
+
+          <!-- Payment Methods -->
+          <div class="grid grid-cols-4 gap-1.5 text-xs">
+            <button id="pay-Cash" type="button" onclick="selectPaymentMethod('Cash')" class="vx-btn vx-btn-primary py-2">💵 Cash</button>
+            <button id="pay-Card" type="button" onclick="selectPaymentMethod('Card')" class="vx-btn py-2">💳 Card</button>
+            <button id="pay-Credit" type="button" onclick="selectPaymentMethod('Credit')" class="vx-btn py-2">📒 Credit</button>
+            <button id="pay-QR" type="button" onclick="selectPaymentMethod('QR')" class="vx-btn py-2">📱 LKR QR</button>
+          </div>
+
+          <!-- Primary Checkout Button [F8] -->
+          <button id="checkoutBtn" type="button" onclick="completeCheckout()" class="vx-btn vx-btn-primary w-full py-3 text-sm sm:text-base font-extrabold flex items-center justify-between px-4">
+            <span>✅ COMPLETE BILL / ගෙවන්න [F8]</span>
+            <span id="checkoutBtnAmount">LKR 0.00</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- =======================================================================
+       VIEW 2: INVENTORY & PRODUCT CATALOG WORKSPACE
+       ======================================================================= -->
+  <section id="view-inventory" class="hidden flex-1 px-3 sm:px-5 pb-6">
+    <div class="vx-panel p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold">Products & Stock Ledger (තොග සහ භාණ්ඩ ලැයිස්තුව)</h2>
+          <p id="inventoryQuotaHint" class="text-xs vx-muted"></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="openNewProductModal()" class="vx-btn vx-btn-primary px-3 py-1.5 text-xs">+ Add Product</button>
+          <button type="button" onclick="openReceiveStockModal()" class="vx-btn px-3 py-1.5 text-xs">+ Receive GRN</button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto vx-card">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead style="background-color: var(--bg-subtle);">
+            <tr class="border-b" style="border-color: var(--border-color);">
+              <th class="py-2.5 px-3 vx-muted">Code</th>
+              <th class="py-2.5 px-3 vx-muted">Product Name</th>
+              <th class="py-2.5 px-3 vx-muted">Category</th>
+              <th class="py-2.5 px-3 vx-muted text-right">Price (LKR)</th>
+              <th class="py-2.5 px-3 vx-muted text-right">Stock Qty</th>
+              <th class="py-2.5 px-3 vx-muted text-center">Status</th>
+            </tr>
+          </thead>
+          <tbody id="inventoryTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       VIEW 3: IMMUTABLE AUDIT LOG & RECENT INVOICES
+       ======================================================================= -->
+  <section id="view-audit" class="hidden flex-1 px-3 sm:px-5 pb-6 space-y-4">
+    <div class="vx-panel p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold">Immutable Audit & Sync Trail (ආරක්ෂක සහ Sync වාර්තාව)</h2>
+          <p class="text-xs vx-muted">Supervisor PIN (1234) approvals, voids, high-value removals, and offline outbox sync events.</p>
+        </div>
+        <span class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 font-semibold">Append-Only Protected</span>
+      </div>
+      <div class="overflow-x-auto vx-card">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead style="background-color: var(--bg-subtle);">
+            <tr class="border-b" style="border-color: var(--border-color);">
+              <th class="py-2.5 px-3 vx-muted">Time</th>
+              <th class="py-2.5 px-3 vx-muted">Event</th>
+              <th class="py-2.5 px-3 vx-muted">Operator / Approver</th>
+              <th class="py-2.5 px-3 vx-muted">Details</th>
+              <th class="py-2.5 px-3 vx-muted text-center">Sync</th>
+            </tr>
+          </thead>
+          <tbody id="auditTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="vx-panel p-4 space-y-3">
+      <h3 class="text-sm sm:text-base font-bold">Recent Invoices / මෑතකදී නිකුත් කළ බිල්පත්</h3>
+      <div class="overflow-x-auto vx-card">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead style="background-color: var(--bg-subtle);">
+            <tr class="border-b" style="border-color: var(--border-color);">
+              <th class="py-2.5 px-3 vx-muted">Invoice #</th>
+              <th class="py-2.5 px-3 vx-muted">Time</th>
+              <th class="py-2.5 px-3 vx-muted">Customer</th>
+              <th class="py-2.5 px-3 vx-muted">Payment</th>
+              <th class="py-2.5 px-3 vx-muted text-right">Total (LKR)</th>
+              <th class="py-2.5 px-3 vx-muted text-center">Sync</th>
+              <th class="py-2.5 px-3 vx-muted text-center">Receipt</th>
+            </tr>
+          </thead>
+          <tbody id="invoicesTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       MODAL OVERLAY & TOAST NOTIFICATION BOX
+       ======================================================================= -->
+  <div id="modalBackdrop" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4" onclick="handleBackdropClick(event)">
+    <div id="modalCard" class="vx-panel w-full max-w-xl max-h-[88vh] overflow-y-auto p-5 shadow-2xl"></div>
+  </div>
+
+  <div id="toastBox" class="hidden fixed bottom-4 right-4 z-50 vx-panel border-emerald-500/50 px-4 py-2.5 text-xs sm:text-sm font-semibold shadow-xl max-w-sm"></div>
+
+  <script>
+    /* =======================================================================
+       APPLICATION STATE & DATA (VX-01–25 CATALOG + POS STATE)
+       ======================================================================= */
+    const EDITION_QUOTAS = {
+      Pro:  { skuLimit: Infinity, slots: 10, cardAllowed: true,  label: 'Pro • Unlimited SKUs • 10 Slots' },
+      Plus: { skuLimit: 5000,     slots: 5,  cardAllowed: true,  label: 'Plus • 5,000 SKUs • 5 Slots' },
+      Lite: { skuLimit: 2500,     slots: 3,  cardAllowed: true,  label: 'Lite • 2,500 SKUs • 3 Slots' },
+      Mini: { skuLimit: 100,      slots: 1,  cardAllowed: false, label: 'Mini • 100 SKUs • 1 Slot • No Card' }
+    };
+
+    const VX_MODULES = [
+      { id: 'VX-01', name: 'Main Dashboard', features: ['KPI Cards', '7-Day Sales Chart', 'Quick Shortcuts', 'Live System Status'] },
+      { id: 'VX-02', name: 'POS Billing Interface', features: ['Hybrid / Classic / Visual / Compact / Restaurant Layouts', '10 Bill Slots & Hold/Recall', 'Barcode & Quick Search', 'Discount & Void PIN Gate'] },
+      { id: 'VX-03', name: 'Products & Categories', features: ['Central Product Master', 'SKU Quota Enforcement', 'Duplicate SKU Protection', 'Selling Price & Margin'] },
+      { id: 'VX-04', name: 'Stock & Inventory', features: ['Real-Time Stock Deduction', 'Goods Received Note (GRN)', 'Low Stock Alerts', 'Warehouse Balance'] },
+      { id: 'VX-05', name: 'Customers & Credit Accounts', features: ['Walk-in & Credit Customers', 'Quick Customer Creation', 'Credit Balance Tracking'] },
+      { id: 'VX-06', name: 'Payment Management', features: ['Cash / Card / Credit / LKR QR', 'Edition Card Lock (Mini)', 'Cash Drawer Pulse'] },
+      { id: 'VX-08', name: 'Sales Invoices & History', features: ['Invoice Register', '80mm Thermal Receipt Reprint', 'Offline Outbox Tagging'] },
+      { id: 'VX-15', name: 'Staff & Permissions', features: ['Quick Operator Switch', 'Manager PIN Approval (1234)', 'Staff Permission Audit Trail'] },
+      { id: 'VX-16', name: 'Branches & Warehouses', features: ['Main Branch Context', 'Multi-Branch Quota Ready', 'Central Stock View'] },
+      { id: 'VX-17', name: 'Invoice & Receipt Designer', features: ['80mm Thermal Receipt Preview', 'Itemized Discount & Change Due', 'QR Verification Stamp'] },
+      { id: 'VX-18', name: 'Hardware & Device Integration', features: ['80mm Thermal Printer Bridge', 'USB Barcode Scanner Support', 'Cash Drawer Control'] },
+      { id: 'VX-19', name: 'Settings & Customization', features: ['6 Appearance Themes', '5 POS Layouts', 'Sinhala/English Bilingual Labels'] },
+      { id: 'VX-20', name: 'Database, Offline & Cloud Sync', features: ['Offline Local Mode Toggle', 'Durable Outbox Queue', 'Duplicate-Safe Sync Flush'] },
+      { id: 'VX-21', name: 'Security & Backup', features: ['Append-Only Immutable Audit Log', 'High-Risk Action PIN Protection'] },
+      { id: 'VX-22', name: 'License & Version Management', features: ['Superset Edition Switcher (Pro/Plus/Lite/Mini)', 'Quota & Feature Gate'] }
+    ];
+
+    let currentEdition = 'Pro';
+    let currentTab = 'pos';
+    let isOffline = false;
+    let activeSlot = 1;
+    let selectedCategory = 'All';
+    let searchQuery = '';
+    let selectedCartIndex = 0;
+    let padMode = 'qty'; // 'qty' | 'discount'
+    let padBuffer = '';
+    let paymentMethod = 'Cash';
+    let activeCustomer = 'Walk-in Customer';
+    let currentOperator = { name: 'Kasun (Cashier)', role: 'Cashier', isManager: false };
+
+    let products = [
+      { code: 'P001', name: 'Basmati Rice 5kg', siName: 'බාස්මතී සහල් 5kg', category: 'Grocery', price: 1450, stock: 42, emoji: '🌾' },
+      { code: 'P002', name: 'Fresh Milk 1L', siName: 'නැවුම් කිරි 1L', category: 'Dairy', price: 540, stock: 28, emoji: '🥛' },
+      { code: 'P003', name: 'Ceylon Tea 200g', siName: 'සිලෝන් තේ 200g', category: 'Beverages', price: 680, stock: 35, emoji: '🍵' },
+      { code: 'P004', name: 'Cream Crackers', siName: 'ක්‍රීම් ක්‍රැකර්ස්', category: 'Snacks', price: 220, stock: 8, emoji: '🍪' },
+      { code: 'P005', name: 'Coconut Oil 1L', siName: 'පොල් තෙල් 1L', category: 'Grocery', price: 890, stock: 19, emoji: '🥥' },
+      { code: 'P006', name: 'Herbal Bath Soap', siName: 'ඖෂධීය සබන්', category: 'Personal Care', price: 185, stock: 64, emoji: '🧼' },
+      { code: 'P007', name: 'White Sugar 1kg', siName: 'සුදු සීනි 1kg', category: 'Grocery', price: 295, stock: 50, emoji: '🍬' },
+      { code: 'P008', name: 'Mango Nectar 1L', siName: 'අඹ බීම 1L', category: 'Beverages', price: 360, stock: 24, emoji: '🥭' }
+    ];
+
+    // 10 Bill Slots storage
+    const billSlots = {};
+    for (let i = 1; i <= 10; i++) {
+      billSlots[i] = i === 1
+        ? [{ code: 'P001', qty: 1, discount: 0 }, { code: 'P002', qty: 2, discount: 0 }]
+        : [];
+    }
+
+    let kpis = {
+      sales: 126850,
+      bills: 148
+    };
+
+    let outboxQueue = [];
+
+    let invoices = [
+      { id: 'INV-1048', time: '09:42 AM', customer: 'Walk-in Customer', method: 'Cash', total: 2530, sync: 'Synced', items: [{ code: 'P001', name: 'Basmati Rice 5kg', qty: 1, price: 1450, discount: 0 }, { code: 'P002', name: 'Fresh Milk 1L', qty: 2, price: 540, discount: 0 }] },
+      { id: 'INV-1047', time: '09:18 AM', customer: 'Nimal Perera (CR-01)', method: 'Credit', total: 1360, sync: 'Synced', items: [{ code: 'P003', name: 'Ceylon Tea 200g', qty: 2, price: 680, discount: 0 }] },
+      { id: 'INV-1046', time: '08:55 AM', customer: 'Walk-in Customer', method: 'Card', total: 890, sync: 'Synced', items: [{ code: 'P005', name: 'Coconut Oil 1L', qty: 1, price: 890, discount: 0 }] }
+    ];
+
+    let auditLogs = [
+      { time: '08:30:00', event: 'POS.SESSION.OPEN', actor: 'Kasun (Cashier)', details: 'Opened Counter 01 at Main Branch', sync: 'Synced' },
+      { time: '08:30:15', event: 'HW.BRIDGE.READY', actor: 'System', details: '80mm Thermal Printer & Barcode Scanner online', sync: 'Synced' },
+      { time: '09:42:10', event: 'POS.BILL.COMPLETE', actor: 'Kasun (Cashier)', details: 'Issued INV-1048 for LKR 2,530.00 (Cash)', sync: 'Synced' }
+    ];
+
+    let toastTimer = null;
+
+    /* =======================================================================
+       FORMATTING & TOAST HELPERS
+       ======================================================================= */
+    function formatLkr(amount) {
+      return 'LKR ' + Number(amount || 0).toLocaleString('en-LK', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function showToast(message, isWarning = false) {
+      const box = document.getElementById('toastBox');
+      box.textContent = message;
+      box.className = `fixed bottom-4 right-4 z-50 vx-panel px-4 py-2.5 text-xs sm:text-sm font-semibold shadow-xl max-w-sm ${
+        isWarning ? 'border-amber-500 text-amber-300' : 'border-emerald-500 text-emerald-300'
+      }`;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 2800);
+    }
+
+    function recordAudit(event, details) {
+      const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      auditLogs.unshift({
+        time: now,
+        event,
+        actor: currentOperator.name,
+        details,
+        sync: isOffline ? 'Queued' : 'Synced'
+      });
+      renderAuditView();
+    }
+
+    /* =======================================================================
+       1. EDITION QUOTA SWITCHER & 2. THEMES & 3. POS LAYOUTS
+       ======================================================================= */
+    document.getElementById('editionSelect').addEventListener('change', (e) => {
+      currentEdition = e.target.value;
+      const quota = EDITION_QUOTAS[currentEdition];
+      document.getElementById('editionQuotaBadge').textContent = quota.label;
+
+      // Clamp active slot if edition slot limit is smaller
+      if (activeSlot > quota.slots) {
+        activeSlot = 1;
+        selectedCartIndex = 0;
+        showToast(`Switched to ${currentEdition}: active slot reset to Bill #1`, true);
+      }
+
+      // Lock Card payment if Mini edition is active
+      if (!quota.cardAllowed && paymentMethod === 'Card') {
+        selectPaymentMethod('Cash');
+        showToast('Mini edition does not include Card terminal — switched to Cash', true);
+      } else {
+        showToast(`Active Edition: ${quota.label}`);
+      }
+
+      recordAudit('LICENSE.EDITION.CHANGE', `Switched license tier to ${currentEdition}`);
+      renderAll();
+    });
+
+    document.getElementById('themeSelect').addEventListener('change', (e) => {
+      document.body.className = `${e.target.value} min-h-screen flex flex-col select-none`;
+      showToast(`Theme applied: ${e.target.options[e.target.selectedIndex].text}`);
+    });
+
+    function changePosLayout(layoutClass) {
+      const posMain = document.getElementById('view-pos');
+      posMain.classList.remove('layout-hybrid', 'layout-classic', 'layout-visual', 'layout-compact', 'layout-restaurant');
+      posMain.classList.add(layoutClass);
+      showToast(`POS layout: ${layoutClass.replace('layout-', '').toUpperCase()}`);
+    }
+
+    /* =======================================================================
+       4. OFFLINE LOCAL MODE VS ONLINE SYNC & DURABLE OUTBOX QUEUE
+       ======================================================================= */
+    function toggleSyncMode() {
+      isOffline = !isOffline;
+      const dot = document.getElementById('syncDot');
+      const statusText = document.getElementById('syncStatusText');
+
+      if (isOffline) {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 inline-block';
+        statusText.textContent = 'Offline Local Mode';
+        recordAudit('SYNC.MODE.OFFLINE', 'Switched terminal to Offline Local Outbox mode');
+        showToast('Offline Local Mode active — bills save to Outbox queue', true);
+      } else {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block';
+        statusText.textContent = 'Online Sync';
+
+        if (outboxQueue.length > 0) {
+          const syncedCount = outboxQueue.length;
+          let syncedTotal = 0;
+          outboxQueue.forEach(bill => {
+            bill.sync = 'Synced';
+            syncedTotal += bill.total;
+            kpis.bills += 1;
+          });
+          kpis.sales += syncedTotal;
+          outboxQueue = [];
+          recordAudit('SYNC.OUTBOX.FLUSH', `Synced ${syncedCount} queued offline bill(s) totaling ${formatLkr(syncedTotal)}`);
+          showToast(`Synced ${syncedCount} offline bill(s) to cloud & updated KPIs!`);
+        } else {
+          recordAudit('SYNC.MODE.ONLINE', 'Reconnected to Online Sync');
+          showToast('Online Sync active — no pending outbox items');
+        }
+      }
+      renderAll();
+    }
+
+    /* =======================================================================
+       5. MANAGER QUICK PIN APPROVAL (PIN: 1234)
+       ======================================================================= */
+    function requireManagerPin(actionReason, onApproved) {
+      if (currentOperator.isManager) {
+        recordAudit('PIN.BYPASS.MANAGER', `${actionReason} (Direct Manager authority)`);
+        onApproved();
+        return;
+      }
+
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between border-b pb-2.5" style="border-color: var(--border-color);">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">VX-15-REC05 • Manager Quick PIN</span>
+              <h3 class="text-lg font-bold">Supervisor Approval Required / අනුමැතිය අවශ්‍යයි</h3>
+            </div>
+            <button type="button" onclick="closeModal()" class="vx-btn px-2.5 py-1 text-xs">✕</button>
+          </div>
+          <p class="text-xs sm:text-sm vx-muted">${escapeHtml(actionReason)}</p>
+          <div class="vx-card p-3 text-xs">
+            Enter 4-digit Manager PIN to authorize. Demo PIN: <strong class="font-mono text-emerald-400">1234</strong>
+          </div>
+          <div>
+            <input id="managerPinInput" type="password" maxlength="4" placeholder="••••"
+              onkeydown="if(event.key==='Enter') submitManagerPin()"
+              class="w-full vx-card px-4 py-3 text-center text-2xl font-mono tracking-[0.5em] focus:outline-none focus:border-amber-400" />
+            <p id="pinErrorMsg" class="text-xs text-rose-400 mt-1.5 min-h-[16px]"></p>
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="vx-btn px-4 py-2 text-xs">Cancel</button>
+            <button type="button" onclick="submitManagerPin()" class="vx-btn vx-btn-primary px-4 py-2 text-xs">Approve Action</button>
+          </div>
+        </div>
+      `);
+
+      window._pendingPinCallback = { actionReason, onApproved };
+      setTimeout(() => document.getElementById('managerPinInput')?.focus(), 50);
+    }
+
+    function submitManagerPin() {
+      const input = document.getElementById('managerPinInput');
+      const err = document.getElementById('pinErrorMsg');
+      const pending = window._pendingPinCallback;
+      if (!pending) return;
+
+      if (input.value === '1234') {
+        recordAudit('PIN.APPROVED.1234', `Approved: ${pending.actionReason}`);
+        window._pendingPinCallback = null;
+        closeModal();
+        showToast('Manager PIN approved (1234)');
+        pending.onApproved();
+      } else {
+        recordAudit('PIN.REJECTED', `Failed PIN attempt for: ${pending.actionReason}`);
+        err.textContent = 'Invalid PIN! Use 1234 for demo manager approval.';
+        input.value = '';
+        input.focus();
+      }
+    }
+
+    /* =======================================================================
+       BILL SLOTS, CART & NUMERIC KEYPAD LOGIC
+       ======================================================================= */
+    function getActiveCart() {
+      return billSlots[activeSlot];
+    }
+
+    function renderBillSlots() {
+      const maxSlots = EDITION_QUOTAS[currentEdition].slots;
+      const container = document.getElementById('billSlotsContainer');
+      let html = '';
+      for (let i = 1; i <= 10; i++) {
+        const isAllowed = i <= maxSlots;
+        const hasItems = billSlots[i].length > 0;
+        const isCurrent = i === activeSlot;
+        html += `
+          <button type="button"
+            ${!isAllowed ? 'disabled' : ''}
+            onclick="selectBillSlot(${i})"
+            title="${isAllowed ? `Bill Slot #${i}` : `Locked in ${currentEdition} (Max ${maxSlots} slots)`}"
+            class="pos-slot-pill vx-btn px-2.5 py-1 text-xs flex items-center gap-1 ${isCurrent ? 'vx-btn-primary' : ''}">
+            <span>#${i}</span>
+            ${hasItems ? '<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>' : ''}
+          </button>
+        `;
+      }
+      container.innerHTML = html;
+    }
+
+    function selectBillSlot(slotNum) {
+      const maxSlots = EDITION_QUOTAS[currentEdition].slots;
+      if (slotNum > maxSlots) {
+        showToast(`Slot #${slotNum} is locked in ${currentEdition} edition`, true);
+        return;
+      }
+      activeSlot = slotNum;
+      selectedCartIndex = 0;
+      padBuffer = '';
+      renderBillSlots();
+      renderCart();
+    }
+
+    function createNewBillSlot() {
+      const maxSlots = EDITION_QUOTAS[currentEdition].slots;
+      for (let i = 1; i <= maxSlots; i++) {
+        if (billSlots[i].length === 0) {
+          selectBillSlot(i);
+          showToast(`Opened empty Bill Slot #${i}`);
+          return;
+        }
+      }
+      showToast(`All ${maxSlots} bill slots in ${currentEdition} currently hold items`, true);
+    }
+
+    function holdCurrentBill() {
+      if (!getActiveCart().length) {
+        showToast('Current bill is empty', true);
+        return;
+      }
+      createNewBillSlot();
+      showToast(`Bill held in Slot #${activeSlot === 1 ? '' : 'previous slot'}`);
+    }
+
+    function recallHeldBill() {
+      const maxSlots = EDITION_QUOTAS[currentEdition].slots;
+      for (let i = 1; i <= maxSlots; i++) {
+        if (i !== activeSlot && billSlots[i].length > 0) {
+          selectBillSlot(i);
+          showToast(`Recalled Bill Slot #${i}`);
+          return;
+        }
+      }
+      showToast('No other held bill found', true);
+    }
+
+    function addProductToCart(code) {
+      const prod = products.find(p => p.code === code);
+      if (!prod) return;
+      if (prod.stock <= 0) {
+        showToast(`${prod.name} is out of stock!`, true);
+        return;
+      }
+
+      const cart = getActiveCart();
+      const existingIdx = cart.findIndex(item => item.code === code);
+      if (existingIdx >= 0) {
+        if (cart[existingIdx].qty + 1 > prod.stock) {
+          showToast(`Only ${prod.stock} units available for ${prod.name}`, true);
+          return;
+        }
+        cart[existingIdx].qty += 1;
+        selectedCartIndex = existingIdx;
+      } else {
+        cart.push({ code, qty: 1, discount: 0 });
+        selectedCartIndex = cart.length - 1;
+      }
+      renderBillSlots();
+      renderCart();
+    }
+
+    function setPadMode(mode) {
+      padMode = mode;
+      padBuffer = '';
+      document.getElementById('padModeLabel').textContent =
+        mode === 'qty' ? 'Mode: Set Quantity' : 'Mode: Item Discount (LKR)';
+      document.getElementById('padDisplayValue').textContent = '0';
+    }
+
+    function pressPad(key) {
+      if (key === 'clear') {
+        padBuffer = '';
+      } else if (key === 'back') {
+        padBuffer = padBuffer.slice(0, -1);
+      } else if (key === '.') {
+        if (!padBuffer.includes('.')) padBuffer = padBuffer ? padBuffer + '.' : '0.';
+      } else {
+        if (padBuffer.length < 8) padBuffer += key;
+      }
+      document.getElementById('padDisplayValue').textContent = padBuffer || '0';
+    }
+
+    function applyPadValue() {
+      const cart = getActiveCart();
+      if (!cart.length || !cart[selectedCartIndex]) {
+        showToast('Select a cart item first', true);
+        return;
+      }
+      const val = parseFloat(padBuffer);
+      if (isNaN(val) || val < 0) {
+        showToast('Enter a valid number on the keypad', true);
+        return;
+      }
+
+      const item = cart[selectedCartIndex];
+      const prod = products.find(p => p.code === item.code);
+
+      if (padMode === 'qty') {
+        const nextQty = Math.max(1, Math.round(val));
+        if (nextQty > prod.stock) {
+          showToast(`Max available stock for ${prod.name} is ${prod.stock}`, true);
+          return;
+        }
+        item.qty = nextQty;
+        padBuffer = '';
+        document.getElementById('padDisplayValue').textContent = '0';
+        renderCart();
+        showToast(`Updated ${prod.name} qty to ${nextQty}`);
+      } else {
+        const lineSubtotal = prod.price * item.qty;
+        if (val > lineSubtotal) {
+          showToast('Discount cannot exceed item subtotal', true);
+          return;
+        }
+        // High-risk gate: discount > 10% requires Manager PIN (1234)
+        if (val > lineSubtotal * 0.10) {
+          requireManagerPin(
+            `Discount ${formatLkr(val)} on ${prod.name} exceeds 10% limit.`,
+            () => {
+              item.discount = val;
+              padBuffer = '';
+              document.getElementById('padDisplayValue').textContent = '0';
+              renderCart();
+              showToast(`Applied ${formatLkr(val)} discount with Manager PIN`);
+            }
+          );
+        } else {
+          item.discount = val;
+          padBuffer = '';
+          document.getElementById('padDisplayValue').textContent = '0';
+          renderCart();
+          showToast(`Applied ${formatLkr(val)} discount`);
+        }
+      }
+    }
+
+    function removeSelectedCartItem() {
+      const cart = getActiveCart();
+      if (!cart.length || !cart[selectedCartIndex]) return;
+
+      const item = cart[selectedCartIndex];
+      const prod = products.find(p => p.code === item.code);
+      const lineAmount = prod.price * item.qty - item.discount;
+
+      const doRemove = () => {
+        cart.splice(selectedCartIndex, 1);
+        selectedCartIndex = Math.max(0, Math.min(selectedCartIndex, cart.length - 1));
+        renderBillSlots();
+        renderCart();
+        showToast(`Removed ${prod.name}`);
+      };
+
+      // High-risk gate: item removal > LKR 500 requires Manager PIN (1234)
+      if (lineAmount > 500) {
+        requireManagerPin(
+          `Removing "${prod.name}" (${formatLkr(lineAmount)} > LKR 500) requires Manager PIN.`,
+          doRemove
+        );
+      } else {
+        doRemove();
+      }
+    }
+
+    function requestVoidCurrentBill() {
+      const cart = getActiveCart();
+      if (!cart.length) {
+        showToast('Bill slot is already empty', true);
+        return;
+      }
+
+      requireManagerPin(
+        `Voiding active Bill Slot #${activeSlot} with ${cart.length} item(s).`,
+        () => {
+          billSlots[activeSlot] = [];
+          selectedCartIndex = 0;
+          renderBillSlots();
+          renderCart();
+          showToast(`Bill Slot #${activeSlot} voided & logged in Audit Trail`);
+        }
+      );
+    }
+
+    function selectPaymentMethod(method) {
+      if (method === 'Card' && !EDITION_QUOTAS[currentEdition].cardAllowed) {
+        showToast('Card payment is disabled in Mini edition', true);
+        return;
+      }
+      paymentMethod = method;
+      ['Cash', 'Card', 'Credit', 'QR'].forEach(m => {
+        const btn = document.getElementById(`pay-${m}`);
+        btn.className = m === method ? 'vx-btn vx-btn-primary py-2' : 'vx-btn py-2';
+      });
+    }
+
+    function calculateTotals() {
+      const cart = getActiveCart();
+      let subtotal = 0;
+      let discount = 0;
+      cart.forEach(item => {
+        const prod = products.find(p => p.code === item.code);
+        if (!prod) return;
+        subtotal += prod.price * item.qty;
+        discount += item.discount || 0;
+      });
+      return { subtotal, discount, net: Math.max(0, subtotal - discount) };
+    }
+
+    function buildCurrentDraftReceipt() {
+      const cart = getActiveCart();
+      const totals = calculateTotals();
+      return {
+        id: `DRAFT-S${activeSlot}`,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        customer: activeCustomer,
+        method: paymentMethod,
+        total: totals.net,
+        sync: isOffline ? 'Offline Draft' : 'Draft',
+        items: cart.map(item => {
+          const prod = products.find(p => p.code === item.code);
+          return { code: item.code, name: prod.name, qty: item.qty, price: prod.price, discount: item.discount };
+        })
+      };
+    }
+
+    function completeCheckout() {
+      const cart = getActiveCart();
+      if (!cart.length) {
+        showToast('Add items to the bill before checkout', true);
+        return;
+      }
+
+      const totals = calculateTotals();
+      const invoiceId = `INV-${kpis.bills + outboxQueue.length + 1}`;
+      const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+      const receiptItems = cart.map(item => {
+        const prod = products.find(p => p.code === item.code);
+        // Deduct stock immediately in local state
+        prod.stock = Math.max(0, prod.stock - item.qty);
+        return {
+          code: item.code,
+          name: prod.name,
+          qty: item.qty,
+          price: prod.price,
+          discount: item.discount || 0
+        };
+      });
+
+      const completedBill = {
+        id: invoiceId,
+        time: timeStr,
+        customer: activeCustomer,
+        method: paymentMethod,
+        total: totals.net,
+        sync: isOffline ? 'Queued' : 'Synced',
+        items: receiptItems
+      };
+
+      invoices.unshift(completedBill);
+
+      if (isOffline) {
+        outboxQueue.push(completedBill);
+        recordAudit('POS.BILL.OFFLINE_QUEUE', `Queued ${invoiceId} (${formatLkr(totals.net)}) in Durable Outbox`);
+        showToast(`Saved ${invoiceId} to Offline Outbox (${outboxQueue.length} queued)`, true);
+      } else {
+        kpis.sales += totals.net;
+        kpis.bills += 1;
+        recordAudit('POS.BILL.COMPLETE', `Completed ${invoiceId} for ${formatLkr(totals.net)} via ${paymentMethod}`);
+        showToast(`Completed ${invoiceId} — ${formatLkr(totals.net)}`);
+      }
+
+      // Clear active bill slot
+      billSlots[activeSlot] = [];
+      selectedCartIndex = 0;
+      padBuffer = '';
+      document.getElementById('padDisplayValue').textContent = '0';
+
+      renderAll();
+      openReceiptModal(completedBill);
+    }
+
+    /* =======================================================================
+       6. 80MM THERMAL RECEIPT PREVIEW MODAL
+       ======================================================================= */
+    function openReceiptModal(bill) {
+      const rowsHtml = bill.items.length
+        ? bill.items.map(it => `
+            <div class="mb-1.5">
+              <div class="font-bold">${escapeHtml(it.name)}</div>
+              <div class="flex justify-between">
+                <span>${it.qty} x ${Number(it.price).toFixed(2)}${it.discount ? ` (-${Number(it.discount).toFixed(2)})` : ''}</span>
+                <span>${Number(it.price * it.qty - it.discount).toFixed(2)}</span>
+              </div>
+            </div>
+          `).join('')
+        : '<div class="text-center py-2 text-slate-500">No items on draft</div>';
+
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between border-b pb-2.5" style="border-color: var(--border-color);">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-sky-400">VX-17 • 80mm Thermal Receipt</span>
+              <h3 class="text-lg font-bold">Receipt Preview / රිසිට්පත</h3>
+            </div>
+            <button type="button" onclick="closeModal()" class="vx-btn px-2.5 py-1 text-xs">✕</button>
+          </div>
+
+          <div class="thermal-paper">
+            <div class="text-center">
+              <div class="font-extrabold text-sm">VIBEX PRO POS</div>
+              <div>Main Branch • Counter 01</div>
+              <div class="text-[11px] text-slate-600">Edition: ${escapeHtml(currentEdition)} • Status: ${escapeHtml(bill.sync)}</div>
+            </div>
+            <div class="thermal-divider"></div>
+            <div class="flex justify-between"><span>Receipt:</span><strong>${escapeHtml(bill.id)}</strong></div>
+            <div class="flex justify-between"><span>Time:</span><span>${escapeHtml(bill.time)}</span></div>
+            <div class="flex justify-between"><span>Customer:</span><span>${escapeHtml(bill.customer)}</span></div>
+            <div class="flex justify-between"><span>Pay Mode:</span><strong>${escapeHtml(bill.method)}</strong></div>
+            <div class="thermal-divider"></div>
+            ${rowsHtml}
+            <div class="thermal-divider"></div>
+            <div class="flex justify-between font-extrabold text-sm">
+              <span>TOTAL (LKR):</span>
+              <span>${Number(bill.total).toLocaleString('en-LK', { minimumFractionDigits: 2 })}</span>
+            </div>
+            <div class="thermal-divider"></div>
+            <div class="text-center text-[11px] text-slate-600">
+              <div>Cashier: ${escapeHtml(currentOperator.name)}</div>
+              <div class="mt-1 font-bold text-slate-900">Thank You! / ස්තූතියි!</div>
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="vx-btn px-4 py-2 text-xs">Close</button>
+            <button type="button" onclick="recordAudit('HW.PRINTER.80MM', 'Sent receipt ' + '${escapeHtml(bill.id)}' + ' to 80mm thermal printer'); showToast('Sent to 80mm Thermal Printer'); closeModal();" class="vx-btn vx-btn-primary px-4 py-2 text-xs">🖨️ Print 80mm</button>
+          </div>
+        </div>
+      `);
+    }
+
+    /* =======================================================================
+       7. MODALS: NEW PRODUCT, RECEIVE STOCK (GRN), NEW CUSTOMER & VX-01–25 CATALOG
+       ======================================================================= */
+    function openNewProductModal() {
+      const skuLimit = EDITION_QUOTAS[currentEdition].skuLimit;
+      if (products.length >= skuLimit) {
+        showToast(`${currentEdition} SKU limit (${skuLimit}) reached! Upgrade edition to add more.`, true);
+        return;
+      }
+
+      const suggestedCode = 'P' + String(products.length + 1).padStart(3, '0');
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between border-b pb-2.5" style="border-color: var(--border-color);">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">VX-03 • Product Registration</span>
+              <h3 class="text-lg font-bold">New Product / නව භාණ්ඩයක්</h3>
+            </div>
+            <button type="button" onclick="closeModal()" class="vx-btn px-2.5 py-1 text-xs">✕</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+            <label class="space-y-1">
+              <span class="vx-muted">SKU Code</span>
+              <input id="npCode" value="${suggestedCode}" class="w-full vx-card px-3 py-2" />
+            </label>
+            <label class="space-y-1">
+              <span class="vx-muted">Category</span>
+              <select id="npCategory" class="w-full vx-card px-3 py-2">
+                <option>Grocery</option>
+                <option>Dairy</option>
+                <option>Beverages</option>
+                <option>Snacks</option>
+                <option>Personal Care</option>
+              </select>
+            </label>
+            <label class="space-y-1 sm:col-span-2">
+              <span class="vx-muted">Product Name</span>
+              <input id="npName" placeholder="e.g. Red Lentils 1kg" class="w-full vx-card px-3 py-2" />
+            </label>
+            <label class="space-y-1">
+              <span class="vx-muted">Selling Price (LKR)</span>
+              <input id="npPrice" type="number" min="1" value="320" class="w-full vx-card px-3 py-2" />
+            </label>
+            <label class="space-y-1">
+              <span class="vx-muted">Opening Stock Qty</span>
+              <input id="npStock" type="number" min="0" value="25" class="w-full vx-card px-3 py-2" />
+            </label>
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="vx-btn px-4 py-2 text-xs">Cancel</button>
+            <button type="button" onclick="saveNewProduct()" class="vx-btn vx-btn-primary px-4 py-2 text-xs">Save Product</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function saveNewProduct() {
+      const code = document.getElementById('npCode').value.trim().toUpperCase();
+      const name = document.getElementById('npName').value.trim();
+      const category = document.getElementById('npCategory').value;
+      const price = parseFloat(document.getElementById('npPrice').value);
+      const stock = parseInt(document.getElementById('npStock').value, 10);
+
+      if (!code || !name || isNaN(price) || price <= 0 || isNaN(stock) || stock < 0) {
+        showToast('Enter valid product code, name, price, and stock', true);
+        return;
+      }
+      if (products.some(p => p.code === code)) {
+        showToast(`SKU ${code} already exists!`, true);
+        return;
+      }
+
+      products.push({ code, name, siName: name, category, price, stock, emoji: '📦' });
+      recordAudit('CATALOG.SKU.CREATE', `Added product ${code} (${name}) @ ${formatLkr(price)}`);
+      closeModal();
+      renderAll();
+      showToast(`Added ${name} (${code})`);
+    }
+
+    function openReceiveStockModal() {
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between border-b pb-2.5" style="border-color: var(--border-color);">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">VX-04 • Goods Received Note (GRN)</span>
+              <h3 class="text-lg font-bold">Receive Stock / තොග ලබා ගැනීම</h3>
+            </div>
+            <button type="button" onclick="closeModal()" class="vx-btn px-2.5 py-1 text-xs">✕</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+            <label class="space-y-1 sm:col-span-2">
+              <span class="vx-muted">Product</span>
+              <select id="grnProductCode" class="w-full vx-card px-3 py-2">
+                ${products.map(p => `<option value="${p.code}">${escapeHtml(p.code)} — ${escapeHtml(p.name)} (Stock: ${p.stock})</option>`).join('')}
+              </select>
+            </label>
+            <label class="space-y-1">
+              <span class="vx-muted">Received Quantity</span>
+              <input id="grnQty" type="number" min="1" value="20" class="w-full vx-card px-3 py-2" />
+            </label>
+            <label class="space-y-1">
+              <span class="vx-muted">GRN / Supplier Ref</span>
+              <input id="grnRef" value="GRN-${Math.floor(100 + Math.random() * 900)}" class="w-full vx-card px-3 py-2" />
+            </label>
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="vx-btn px-4 py-2 text-xs">Cancel</button>
+            <button type="button" onclick="saveStockReceipt()" class="vx-btn vx-btn-primary px-4 py-2 text-xs">Post GRN</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function saveStockReceipt() {
+      const code = document.getElementById('grnProductCode').value;
+      const qty = parseInt(document.getElementById('grnQty').value, 10);
+      const ref = document.getElementById('grnRef').value.trim() || 'GRN-AUTO';
+      const prod = products.find(p => p.code === code);
+      if (!prod || isNaN(qty) || qty <= 0) {
+        showToast('Enter a valid receiving quantity', true);
+        return;
+      }
+      prod.stock += qty;
+      recordAudit('INVENTORY.GRN.POST', `Received +${qty} units of ${prod.code} (${ref})`);
+      closeModal();
+      renderAll();
+      showToast(`Received +${qty} units for ${prod.name}`);
+    }
+
+    function openNewCustomerModal() {
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between border-b pb-2.5" style="border-color: var(--border-color);">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-sky-400">VX-05 • Quick Customer</span>
+              <h3 class="text-lg font-bold">New Customer / නව පාරිභෝගිකයෙක්</h3>
+            </div>
+            <button type="button" onclick="closeModal()" class="vx-btn px-2.5 py-1 text-xs">✕</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+            <label class="space-y-1">
+              <span class="vx-muted">Customer Name</span>
+              <input id="ncName" placeholder="e.g. Ruwan Jayasooriya" class="w-full vx-card px-3 py-2" />
+            </label>
+            <label class="space-y-1">
+              <span class="vx-muted">Mobile Number</span>
+              <input id="ncPhone" placeholder="077-1234567" class="w-full vx-card px-3 py-2" />
+            </label>
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="vx-btn px-4 py-2 text-xs">Cancel</button>
+            <button type="button" onclick="saveNewCustomer()" class="vx-btn vx-btn-primary px-4 py-2 text-xs">Select Customer</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function saveNewCustomer() {
+      const name = document.getElementById('ncName').value.trim();
+      const phone = document.getElementById('ncPhone').value.trim();
+      if (!name) {
+        showToast('Enter customer name', true);
+        return;
+      }
+      const label = phone ? `${name} (${phone})` : name;
+      const sel = document.getElementById('customerSelect');
+      const opt = document.createElement('option');
+      opt.value = label;
+      opt.textContent = `👤 ${label}`;
+      sel.appendChild(opt);
+      sel.value = label;
+      activeCustomer = label;
+      recordAudit('CUSTOMER.CREATE', `Created & selected customer: ${label}`);
+      closeModal();
+      showToast(`Selected customer: ${label}`);
+    }
+
+    function openSwitchOperatorModal() {
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between border-b pb-2.5" style="border-color: var(--border-color);">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">VX-15 • Operator Session</span>
+              <h3 class="text-lg font-bold">Switch Active Operator</h3>
+            </div>
+            <button type="button" onclick="closeModal()" class="vx-btn px-2.5 py-1 text-xs">✕</button>
+          </div>
+          <div class="space-y-2 text-xs sm:text-sm">
+            <button type="button" onclick="setOperator('Kasun (Cashier)', 'Cashier', false)" class="vx-btn w-full p-3 text-left flex justify-between items-center">
+              <div><strong>Kasun Perera</strong><div class="text-xs vx-muted">Cashier • Requires PIN (1234) for high-risk actions</div></div>
+              <span class="text-xs px-2 py-0.5 rounded bg-slate-500/20">Cashier</span>
+            </button>
+            <button type="button" onclick="setOperator('Nadeesha (Manager)', 'Manager', true)" class="vx-btn w-full p-3 text-left flex justify-between items-center">
+              <div><strong>Nadeesha Silva</strong><div class="text-xs vx-muted">Branch Manager • Direct approval authority</div></div>
+              <span class="text-xs px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400">Manager</span>
+            </button>
+          </div>
+        </div>
+      `);
+    }
+
+    function setOperator(name, role, isManager) {
+      currentOperator = { name, role, isManager };
+      document.getElementById('operatorLabel').textContent = name;
+      recordAudit('AUTH.OPERATOR.SWITCH', `Active operator changed to ${name}`);
+      closeModal();
+      showToast(`Active operator: ${name}`);
+    }
+
+    function openCatalogModal(initialFilter = '') {
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between border-b pb-2.5" style="border-color: var(--border-color);">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">VibeX Architecture Directory</span>
+              <h3 class="text-lg font-bold">VX-01–25 Modules & Features</h3>
+            </div>
+            <button type="button" onclick="closeModal()" class="vx-btn px-2.5 py-1 text-xs">✕</button>
+          </div>
+          <input id="catalogSearchInput" value="${escapeHtml(initialFilter)}" placeholder="Search VX module or feature (e.g. Outbox, PIN, Thermal)..."
+            oninput="renderCatalogList(this.value)"
+            class="w-full vx-card px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:border-emerald-500" />
+          <div id="catalogListContainer" class="space-y-2.5 max-h-[55vh] overflow-y-auto pr-1"></div>
+        </div>
+      `);
+      renderCatalogList(initialFilter);
+      setTimeout(() => document.getElementById('catalogSearchInput')?.focus(), 50);
+    }
+
+    function renderCatalogList(q = '') {
+      const term = q.trim().toLowerCase();
+      const filtered = VX_MODULES.filter(m =>
+        !term ||
+        m.id.toLowerCase().includes(term) ||
+        m.name.toLowerCase().includes(term) ||
+        m.features.some(f => f.toLowerCase().includes(term))
+      );
+
+      document.getElementById('catalogListContainer').innerHTML = filtered.map(m => `
+        <div class="vx-card p-3">
+          <div class="flex items-center justify-between mb-1.5">
+            <strong class="text-xs sm:text-sm text-emerald-400">${escapeHtml(m.id)} — ${escapeHtml(m.name)}</strong>
+            <span class="text-[10px] vx-muted">${m.features.length} items</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            ${m.features.map(f => `<span class="text-[11px] px-2 py-0.5 rounded bg-black/20">${escapeHtml(f)}</span>`).join('')}
+          </div>
+        </div>
+      `).join('') || '<p class="text-xs vx-muted text-center py-6">No matching VX modules or features.</p>';
+    }
+
+    function openModal(innerHtml) {
+      document.getElementById('modalCard').innerHTML = innerHtml;
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.add('hidden');
+      document.getElementById('modalCard').innerHTML = '';
+    }
+
+    function handleBackdropClick(e) {
+      if (e.target.id === 'modalBackdrop') closeModal();
+    }
+
+    /* =======================================================================
+       WORKSPACE TABS & RENDERERS
+       ======================================================================= */
+    function switchWorkspaceTab(tab) {
+      currentTab = tab;
+      ['pos', 'inventory', 'audit'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`tab-${t}`).className = t === tab
+          ? 'vx-btn vx-btn-primary px-3.5 py-1.5 text-xs sm:text-sm'
+          : 'vx-btn px-3.5 py-1.5 text-xs sm:text-sm';
+      });
+      renderAll();
+    }
+
+    function handlePosSearch(val) {
+      searchQuery = val;
+      renderProductGrid();
+    }
+
+    function handlePosSearchKeydown(e) {
+      if (e.key === 'Enter') {
+        const term = searchQuery.trim().toLowerCase();
+        const exact = products.find(p => p.code.toLowerCase() === term || p.name.toLowerCase() === term);
+        const matches = getFilteredProducts();
+        if (exact) {
+          addProductToCart(exact.code);
+          searchQuery = '';
+          e.target.value = '';
+          renderProductGrid();
+        } else if (matches.length === 1) {
+          addProductToCart(matches[0].code);
+          searchQuery = '';
+          e.target.value = '';
+          renderProductGrid();
+        }
+      }
+    }
+
+    function getFilteredProducts() {
+      const term = searchQuery.trim().toLowerCase();
+      return products.filter(p => {
+        const matchesCat = selectedCategory === 'All' || p.category === selectedCategory;
+        const matchesTerm = !term ||
+          p.code.toLowerCase().includes(term) ||
+          p.name.toLowerCase().includes(term) ||
+          p.siName.toLowerCase().includes(term);
+        return matchesCat && matchesTerm;
+      });
+    }
+
+    function renderCategoryPills() {
+      const cats = ['All', ...new Set(products.map(p => p.category))];
+      document.getElementById('categoryPills').innerHTML = cats.map(c => `
+        <button type="button" onclick="selectedCategory = '${escapeHtml(c)}'; renderCategoryPills(); renderProductGrid();"
+          class="vx-btn px-2.5 py-1 text-xs whitespace-nowrap ${selectedCategory === c ? 'vx-btn-primary' : ''}">
+          ${escapeHtml(c)}
+        </button>
+      `).join('');
+    }
+
+    function renderProductGrid() {
+      const list = getFilteredProducts();
+      document.getElementById('productGrid').innerHTML = list.map(p => `
+        <button type="button" onclick="addProductToCart('${escapeHtml(p.code)}')"
+          class="pos-tile vx-card p-2.5 text-left flex flex-col justify-between gap-1 hover:border-emerald-400">
+          <div class="flex items-center justify-between w-full">
+            <span class="text-lg">${p.emoji}</span>
+            <span class="text-[10px] font-mono ${p.stock <= 10 ? 'text-amber-400 font-bold' : 'vx-muted'}">Stk: ${p.stock}</span>
+          </div>
+          <div>
+            <div class="text-xs font-bold leading-tight line-clamp-1">${escapeHtml(p.name)}</div>
+            <div class="text-[10px] vx-muted line-clamp-1">${escapeHtml(p.siName)}</div>
+          </div>
+          <div class="text-xs font-extrabold text-emerald-400">${formatLkr(p.price)}</div>
+        </button>
+      `).join('') || '<p class="col-span-full text-center text-xs vx-muted py-6">No matching items</p>';
+    }
+
+    function renderCart() {
+      const cart = getActiveCart();
+      const tbody = document.getElementById('cartTableBody');
+
+      if (!cart.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-10 text-center vx-muted text-xs">
+              Bill Slot #${activeSlot} is empty. Click a product tile or scan a barcode.
+            </td>
+          </tr>
+        `;
+      } else {
+        tbody.innerHTML = cart.map((item, idx) => {
+          const prod = products.find(p => p.code === item.code);
+          const lineTotal = Math.max(0, prod.price * item.qty - (item.discount || 0));
+          const isSel = idx === selectedCartIndex;
+          return `
+            <tr onclick="selectedCartIndex = ${idx}; renderCart();"
+              class="border-b cursor-pointer ${isSel ? 'bg-emerald-500/15' : ''}"
+              style="border-color: var(--border-color);">
+              <td class="py-2 px-3">
+                <div class="font-bold">${escapeHtml(prod.name)}</div>
+                <div class="text-[10px] vx-muted font-mono">${escapeHtml(prod.code)}</div>
+              </td>
+              <td class="py-2 px-2 text-center font-bold">${item.qty}</td>
+              <td class="py-2 px-2 text-right font-mono">${Number(prod.price).toFixed(0)}</td>
+              <td class="py-2 px-2 text-right font-mono text-amber-400">${item.discount ? '-' + Number(item.discount).toFixed(0) : '0'}</td>
+              <td class="py-2 px-3 text-right font-mono font-bold text-emerald-400">${Number(lineTotal).toFixed(0)}</td>
+              <td class="py-2 px-2 text-center">
+                <button type="button" onclick="event.stopPropagation(); selectedCartIndex = ${idx}; removeSelectedCartItem();" class="text-rose-400 hover:text-rose-300 font-bold px-1">×</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      const totals = calculateTotals();
+      document.getElementById('cartSubtotal').textContent = formatLkr(totals.subtotal);
+      document.getElementById('cartDiscount').textContent = '- ' + formatLkr(totals.discount);
+      document.getElementById('cartNetTotal').textContent = formatLkr(totals.net);
+      document.getElementById('checkoutBtnAmount').textContent = formatLkr(totals.net);
+    }
+
+    function renderKpis() {
+      document.getElementById('kpiSales').textContent = formatLkr(kpis.sales);
+      document.getElementById('kpiBills').textContent = String(kpis.bills);
+      const lowCount = products.filter(p => p.stock <= 10).length;
+      document.getElementById('kpiLowStock').textContent = String(lowCount);
+      document.getElementById('kpiOutbox').textContent = `${outboxQueue.length} Pending`;
+
+      const badge = document.getElementById('outboxBadge');
+      if (outboxQueue.length > 0) {
+        badge.textContent = String(outboxQueue.length);
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      document.getElementById('skuCountTab').textContent = String(products.length);
+      document.getElementById('auditCountTab').textContent = String(auditLogs.length);
+    }
+
+    function renderInventoryView() {
+      const quota = EDITION_QUOTAS[currentEdition];
+      const limitText = quota.skuLimit === Infinity ? 'Unlimited' : quota.skuLimit;
+      document.getElementById('inventoryQuotaHint').textContent =
+        `${currentEdition} Edition SKU Usage: ${products.length} / ${limitText}`;
+
+      document.getElementById('inventoryTableBody').innerHTML = products.map(p => {
+        const isLow = p.stock <= 10;
+        return `
+          <tr class="border-b" style="border-color: var(--border-color);">
+            <td class="py-2.5 px-3 font-mono font-bold">${escapeHtml(p.code)}</td>
+            <td class="py-2.5 px-3">
+              <div class="font-bold">${p.emoji} ${escapeHtml(p.name)}</div>
+              <div class="text-xs vx-muted">${escapeHtml(p.siName)}</div>
+            </td>
+            <td class="py-2.5 px-3">${escapeHtml(p.category)}</td>
+            <td class="py-2.5 px-3 text-right font-mono font-bold">${formatLkr(p.price)}</td>
+            <td class="py-2.5 px-3 text-right font-mono font-bold ${isLow ? 'text-amber-400' : ''}">${p.stock}</td>
+            <td class="py-2.5 px-3 text-center">
+              <span class="text-xs px-2 py-0.5 rounded-full font-semibold ${
+                p.stock === 0
+                  ? 'bg-rose-500/20 text-rose-400'
+                  : isLow
+                    ? 'bg-amber-500/20 text-amber-400'
+                    : 'bg-emerald-500/20 text-emerald-400'
+              }">${p.stock === 0 ? 'Out' : isLow ? 'Low Stock' : 'In Stock'}</span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderAuditView() {
+      document.getElementById('auditTableBody').innerHTML = auditLogs.map(log => `
+        <tr class="border-b" style="border-color: var(--border-color);">
+          <td class="py-2 px-3 font-mono text-xs vx-muted">${escapeHtml(log.time)}</td>
+          <td class="py-2 px-3 font-mono text-xs font-bold text-emerald-400">${escapeHtml(log.event)}</td>
+          <td class="py-2 px-3 text-xs font-semibold">${escapeHtml(log.actor)}</td>
+          <td class="py-2 px-3 text-xs">${escapeHtml(log.details)}</td>
+          <td class="py-2 px-3 text-center">
+            <span class="text-[11px] px-2 py-0.5 rounded-full ${
+              log.sync === 'Queued' ? 'bg-amber-500/20 text-amber-400' : 'bg-emerald-500/20 text-emerald-400'
+            }">${escapeHtml(log.sync)}</span>
+          </td>
+        </tr>
+      `).join('');
+
+      document.getElementById('invoicesTableBody').innerHTML = invoices.map((inv, i) => `
+        <tr class="border-b" style="border-color: var(--border-color);">
+          <td class="py-2 px-3 font-mono font-bold">${escapeHtml(inv.id)}</td>
+          <td class="py-2 px-3 text-xs vx-muted">${escapeHtml(inv.time)}</td>
+          <td class="py-2 px-3 text-xs">${escapeHtml(inv.customer)}</td>
+          <td class="py-2 px-3 text-xs font-semibold">${escapeHtml(inv.method)}</td>
+          <td class="py-2 px-3 text-right font-mono font-bold text-emerald-400">${formatLkr(inv.total)}</td>
+          <td class="py-2 px-3 text-center">
+            <span class="text-[11px] px-2 py-0.5 rounded-full ${
+              inv.sync === 'Queued' ? 'bg-amber-500/20 text-amber-400' : 'bg-emerald-500/20 text-emerald-400'
+            }">${escapeHtml(inv.sync)}</span>
+          </td>
+          <td class="py-2 px-3 text-center">
+            <button type="button" onclick="openReceiptModal(invoices[${i}])" class="vx-btn px-2 py-1 text-xs">🧾 80mm</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderAll() {
+      renderKpis();
+      renderBillSlots();
+      renderCategoryPills();
+      renderProductGrid();
+      renderCart();
+      renderInventoryView();
+      renderAuditView();
+    }
+
+    /* =======================================================================
+       KEYBOARD SHORTCUTS (F1/F2 SEARCH, F4 QTY, F5 DISC, F6 HOLD, F7 RECALL,
+       F8 PAY, F9 RECEIPT, F10 NEW BILL, CTRL+K CATALOG, ESC CLOSE)
+       ======================================================================= */
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openCatalogModal();
+        return;
+      }
+
+      if (e.key === 'Escape') {
+        if (!document.getElementById('modalBackdrop').classList.contains('hidden')) {
+          closeModal();
+        }
+        return;
+      }
+
+      if (!document.getElementById('modalBackdrop').classList.contains('hidden')) return;
+
+      if (e.key === 'F1' || e.key === 'F2') {
+        e.preventDefault();
+        switchWorkspaceTab('pos');
+        const inp = document.getElementById('posSearchInput');
+        inp?.focus();
+        inp?.select();
+      } else if (e.key === 'F4') {
+        e.preventDefault();
+        setPadMode('qty');
+      } else if (e.key === 'F5') {
+        e.preventDefault();
+        setPadMode('discount');
+      } else if (e.key === 'F6') {
+        e.preventDefault();
+        holdCurrentBill();
+      } else if (e.key === 'F7') {
+        e.preventDefault();
+        recallHeldBill();
+      } else if (e.key === 'F8') {
+        e.preventDefault();
+        completeCheckout();
+      } else if (e.key === 'F9') {
+        e.preventDefault();
+        openReceiptModal(buildCurrentDraftReceipt());
+      } else if (e.key === 'F10') {
+        e.preventDefault();
+        createNewBillSlot();
+      } else if (e.key === 'Delete' && currentTab === 'pos' && document.activeElement?.tagName !== 'INPUT') {
+        e.preventDefault();
+        removeSelectedCartItem();
+      }
+    });
+
+    // Initial render
+    renderAll();
+  </script>
+</body>
+</html>

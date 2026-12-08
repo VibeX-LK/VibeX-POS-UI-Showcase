@@ -1,0 +1,2720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VibeX POS — Superset Edition &amp; Full-Feature Platform</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+
+:root {
+  /* Default: Soft Gray — Low-glare, calm contrast, professional retail */
+  --bg: #d6dbe2;
+  --panel: #e3e7ed;
+  --panel-alt: #eceff4;
+  --surface-elevated: #f4f6f9;
+  --text: #161e2a;
+  --text-muted: #4e5d70;
+  --border: #b6c0ce;
+  --border-strong: #92a0b4;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-soft: #dbeafe;
+  --green: #15803d;
+  --green-hover: #166534;
+  --green-soft: #dcfce7;
+  --amber: #b45309;
+  --amber-hover: #92400e;
+  --amber-soft: #fef3c7;
+  --red: #b91c1c;
+  --red-hover: #991b1b;
+  --red-soft: #fee2e2;
+  --row-selected: #cad8ec;
+  --kbd-bg: rgba(22, 30, 42, 0.08);
+  --shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+  --focus-ring: #2563eb;
+}
+
+body.theme-blue {
+  /* Alternative: Blue / Midnight Navy Retail Theme */
+  --bg: #0f1929;
+  --panel: #16243a;
+  --panel-alt: #1d2f4b;
+  --surface-elevated: #24395a;
+  --text: #e8f0fa;
+  --text-muted: #96acc8;
+  --border: #2e4568;
+  --border-strong: #42608c;
+  --primary: #3b82f6;
+  --primary-hover: #2563eb;
+  --primary-soft: rgba(59, 130, 246, 0.24);
+  --green: #22c55e;
+  --green-hover: #16a34a;
+  --green-soft: rgba(34, 197, 94, 0.18);
+  --amber: #f59e0b;
+  --amber-hover: #d97706;
+  --amber-soft: rgba(245, 158, 11, 0.2);
+  --red: #ef4444;
+  --red-hover: #dc2626;
+  --red-soft: rgba(239, 68, 68, 0.2);
+  --row-selected: rgba(59, 130, 246, 0.28);
+  --kbd-bg: rgba(232, 240, 250, 0.12);
+  --shadow: 0 5px 16px rgba(2, 8, 20, 0.42);
+  --focus-ring: #60a5fa;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+  font-size: 13px;
+  line-height: 1.35;
+  user-select: none;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: var(--text);
+}
+
+button {
+  cursor: pointer;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-elevated);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-weight: 650;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: background-color 0.12s ease, border-color 0.12s ease, opacity 0.12s ease;
+  white-space: nowrap;
+}
+
+button:hover:not(:disabled) {
+  border-color: var(--primary);
+  background: var(--panel-alt);
+}
+
+button.locked-feature {
+  opacity: 0.56;
+  border-style: dashed;
+}
+
+button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  filter: grayscale(0.35);
+}
+
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, tr:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+kbd {
+  font-family: 'Consolas', 'Cascadia Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: var(--kbd-bg);
+  color: inherit;
+  line-height: 1.2;
+}
+
+/* Main Shell: Strict single-screen viewport without full-page scroll */
+.pos-shell {
+  display: grid;
+  grid-template-rows: 46px minmax(0, 1fr) 44px;
+  height: 100dvh;
+  width: 100vw;
+  overflow: hidden;
+  padding: 6px;
+  gap: 6px;
+  background: var(--bg);
+}
+
+/* A. Top Bar */
+.topbar {
+  display: grid;
+  grid-template-columns: auto minmax(140px, 1fr) minmax(175px, 1.4fr) auto auto auto;
+  align-items: center;
+  gap: 7px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 4px 10px;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+
+.brand-mark {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+  padding-right: 2px;
+}
+
+.brand-badge {
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.top-field {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.top-field input {
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  padding: 4px 8px;
+  border-radius: 5px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-elevated);
+}
+
+.top-field input.search-hot {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.meta-cluster {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.meta-chip {
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 3px 7px;
+  color: var(--text);
+  font-weight: 700;
+}
+
+.meta-chip span {
+  color: var(--text-muted);
+  font-weight: 500;
+  margin-right: 3px;
+}
+
+.status-icons {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.status-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--panel-alt);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.status-pill.ok {
+  color: var(--green);
+  border-color: rgba(21, 128, 61, 0.35);
+  background: var(--green-soft);
+}
+
+.status-pill.warn {
+  color: var(--amber);
+  border-color: rgba(180, 83, 9, 0.35);
+  background: var(--amber-soft);
+}
+
+.status-pill.info {
+  color: var(--primary);
+  border-color: rgba(37, 99, 235, 0.35);
+  background: var(--primary-soft);
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.top-actions select {
+  height: 32px;
+  padding: 0 6px;
+  border-radius: 5px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-elevated);
+  font-weight: 700;
+  font-size: 11.5px;
+}
+
+.top-actions button {
+  height: 32px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+
+/* Workspace Grid: Left/Center Live Bill + Right Fast Billing Action Area */
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(370px, 1fr);
+  gap: 6px;
+  min-height: 0;
+  min-width: 0;
+}
+
+.workspace.panel-flipped {
+  grid-template-columns: minmax(370px, 1fr) minmax(0, 1.25fr);
+}
+
+.workspace.panel-flipped .bill-pane {
+  order: 2;
+}
+
+.workspace.panel-flipped .right-pane {
+  order: 1;
+}
+
+/* B. Live Bill Display Pane */
+.bill-pane {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  box-shadow: var(--shadow);
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.bill-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 10px;
+  background: var(--panel-alt);
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.bill-header-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 750;
+  font-size: 12.5px;
+}
+
+.customer-tag {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border: 1px solid rgba(37, 99, 235, 0.28);
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.bill-header-tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.bill-header-tools button {
+  padding: 3px 7px;
+  font-size: 11px;
+}
+
+.bill-table-wrap {
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: auto;
+  overscroll-behavior: contain;
+  background: var(--surface-elevated);
+}
+
+table.bill-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 12.5px;
+}
+
+table.bill-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--panel);
+  color: var(--text-muted);
+  font-size: 10.5px;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  padding: 6px 6px;
+  border-bottom: 1px solid var(--border-strong);
+  text-align: left;
+  white-space: nowrap;
+}
+
+table.bill-table th.num, table.bill-table td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+table.bill-table th.ctr, table.bill-table td.ctr {
+  text-align: center;
+}
+
+table.bill-table tbody tr {
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+
+table.bill-table tbody tr:hover {
+  background: var(--panel-alt);
+}
+
+table.bill-table tbody tr.selected {
+  background: var(--row-selected);
+  box-shadow: inset 3px 0 0 var(--primary);
+}
+
+table.bill-table tbody td {
+  padding: 6px 6px;
+  vertical-align: middle;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.item-name-cell {
+  font-weight: 650;
+  color: var(--text);
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.item-sub-note {
+  display: block;
+  font-size: 10.5px;
+  color: var(--amber);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.inline-edit-input {
+  width: 100%;
+  min-width: 44px;
+  padding: 2px 4px;
+  border-radius: 4px;
+  border: 1px solid var(--border-strong);
+  background: var(--panel);
+  color: var(--text);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  font-size: 12px;
+}
+
+.inline-edit-input:focus {
+  border-color: var(--primary);
+  background: var(--surface-elevated);
+}
+
+.line-ops {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.mini-btn {
+  padding: 2px 5px;
+  font-size: 10.5px;
+  border-radius: 4px;
+  min-width: 22px;
+}
+
+.mini-btn.danger {
+  color: var(--red);
+  border-color: rgba(185, 28, 28, 0.35);
+  background: var(--red-soft);
+}
+
+/* Sticky Totals Area inside Bill Pane */
+.bill-footer {
+  background: var(--panel);
+  border-top: 2px solid var(--border-strong);
+  padding: 8px 10px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  align-items: center;
+}
+
+.bill-note-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.bill-note-box input {
+  width: 100%;
+  padding: 4px 8px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--surface-elevated);
+  font-size: 11.5px;
+}
+
+.bill-stats-line {
+  display: flex;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--text-muted);
+  flex-wrap: wrap;
+}
+
+.bill-stats-line strong {
+  color: var(--text);
+}
+
+.totals-summary {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.sub-breakdown {
+  text-align: right;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.sub-breakdown div {
+  margin-bottom: 2px;
+}
+
+.sub-breakdown strong {
+  color: var(--text);
+}
+
+.grand-total-box {
+  background: var(--primary-soft);
+  border: 1px solid var(--primary);
+  border-radius: 6px;
+  padding: 5px 12px;
+  text-align: right;
+}
+
+.grand-total-label {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--primary);
+}
+
+.grand-total-val {
+  font-size: 22px;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  line-height: 1.1;
+}
+
+/* C. Right Side: Fast Billing Action Area */
+.right-pane {
+  display: grid;
+  grid-template-rows: minmax(0, 1.12fr) minmax(198px, 0.95fr);
+  gap: 6px;
+  min-height: 0;
+  min-width: 0;
+}
+
+/* Product Section */
+.products-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  box-shadow: var(--shadow);
+  padding: 7px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.prod-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.cat-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.cat-tab {
+  padding: 4px 8px;
+  font-size: 11.5px;
+  border-radius: 5px;
+}
+
+.cat-tab.active {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
+}
+
+.view-toggle-group {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.view-toggle-group button {
+  padding: 4px 7px;
+  font-size: 11px;
+}
+
+.view-toggle-group button.active {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
+.prod-list-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Default mode: Compact Professional List */
+.prod-compact-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.prod-row-btn {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  padding: 5px 8px;
+  border-radius: 5px;
+  font-size: 12px;
+}
+
+.prod-code-tag {
+  font-family: 'Consolas', monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.prod-row-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 650;
+}
+
+.prod-stock-tag {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.prod-price-tag {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--primary);
+}
+
+/* Optional mode: Visual Tiles / Grid */
+.prod-tile-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.prod-tile-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  text-align: left;
+  padding: 6px 7px;
+  min-height: 58px;
+  border-radius: 6px;
+}
+
+.prod-tile-top {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  font-size: 10.5px;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.prod-tile-name {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 2px 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.prod-tile-price {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Controls Card: Keypad + Mode Toggle + Hold/Recall + Quick Summary */
+.controls-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  box-shadow: var(--shadow);
+  padding: 7px 8px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+  gap: 7px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.keypad-column {
+  display: grid;
+  grid-template-rows: 28px repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  min-height: 0;
+}
+
+.keypad-display {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 2px 8px;
+  gap: 6px;
+}
+
+.keypad-mode-badge {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+
+.keypad-readout {
+  font-family: 'Consolas', monospace;
+  font-size: 15px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.keypad-grid {
+  grid-row: 2 / -1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  min-height: 0;
+}
+
+.keypad-grid button {
+  font-size: 14px;
+  font-weight: 750;
+  padding: 3px;
+  min-height: 0;
+}
+
+.keypad-grid button.key-apply {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
+  font-size: 12px;
+}
+
+.keypad-grid button.key-apply:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+.right-actions-column {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 5px;
+  min-height: 0;
+}
+
+.mode-toggle-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+
+.mode-toggle-row button {
+  padding: 5px 4px;
+  font-size: 11.5px;
+}
+
+.mode-toggle-row button.active {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
+}
+
+.quick-side-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px;
+  min-height: 0;
+}
+
+.quick-side-grid button {
+  padding: 5px 6px;
+  font-size: 11.5px;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tender-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 5px 8px;
+  font-size: 11.5px;
+}
+
+.tender-strip strong {
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+}
+
+/* D. Bottom Action Strip */
+.bottom-strip {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+  min-height: 0;
+}
+
+.bottom-strip button {
+  height: 100%;
+  font-size: 12.5px;
+  font-weight: 750;
+  padding: 4px 6px;
+  box-shadow: var(--shadow);
+}
+
+.btn-pay-cash {
+  background: var(--green);
+  color: #ffffff;
+  border-color: var(--green);
+}
+
+.btn-pay-cash:hover:not(:disabled) {
+  background: var(--green-hover);
+  border-color: var(--green-hover);
+}
+
+.btn-pay-card {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
+}
+
+.btn-pay-card:hover:not(:disabled) {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+
+.btn-pay-credit {
+  background: var(--amber-soft);
+  color: var(--amber);
+  border-color: var(--amber);
+}
+
+.btn-hold {
+  background: var(--amber-soft);
+  color: var(--amber);
+  border-color: var(--amber);
+}
+
+.btn-danger-soft {
+  background: var(--red-soft);
+  color: var(--red);
+  border-color: var(--red);
+}
+
+/* Hidden Power Drawer / Module Menu */
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 15, 25, 0.58);
+  display: flex;
+  justify-content: flex-end;
+  z-index: 40;
+}
+
+.drawer-backdrop[hidden] {
+  display: none;
+}
+
+.drawer-panel {
+  width: min(500px, 95vw);
+  height: 100%;
+  background: var(--panel);
+  border-left: 1px solid var(--border-strong);
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  padding: 14px;
+  gap: 10px;
+}
+
+.drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 8px;
+}
+
+.drawer-header h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.drawer-list {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: 2px;
+}
+
+.module-item-card {
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 9px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.module-item-card b {
+  display: block;
+  font-size: 13px;
+}
+
+.module-item-card small {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+/* Modals */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 15, 25, 0.62);
+  display: grid;
+  place-items: center;
+  z-index: 50;
+  padding: 16px;
+}
+
+.modal-backdrop[hidden] {
+  display: none;
+}
+
+.modal-card {
+  width: min(520px, 100%);
+  max-height: 88vh;
+  overflow-y: auto;
+  background: var(--panel);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  padding: 16px;
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.38);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 8px;
+}
+
+.modal-head h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.field-group label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.field-group input, .field-group select {
+  padding: 7px 9px;
+  border-radius: 5px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-elevated);
+}
+
+.receipt-paper {
+  background: #ffffff;
+  color: #111827;
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 12px;
+  padding: 12px;
+  border-radius: 4px;
+  border: 1px dashed #6b7280;
+  white-space: pre-wrap;
+  line-height: 1.4;
+}
+
+.toast-banner {
+  position: fixed;
+  bottom: 54px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--text);
+  color: var(--panel);
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  z-index: 60;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
+.toast-banner[hidden] {
+  display: none;
+}
+
+@media (max-width: 1020px) {
+  .topbar {
+    grid-template-columns: auto 1fr 1fr auto;
+  }
+  .meta-cluster, .status-icons {
+    display: none;
+  }
+  .workspace, .workspace.panel-flipped {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1.05fr);
+  }
+  .workspace.panel-flipped .bill-pane, .workspace.panel-flipped .right-pane {
+    order: unset;
+  }
+  .bottom-strip {
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    height: auto;
+  }
+  .pos-shell {
+    grid-template-rows: 44px minmax(0, 1fr) 74px;
+  }
+}
+</style>
+</head>
+<body>
+<div class="pos-shell" id="posShell">
+  <!-- A. Top Bar -->
+  <header class="topbar" aria-label="POS Top Bar">
+    <div class="brand-mark">
+      <span class="brand-badge">VX</span>
+      <span>VibeX POS</span>
+    </div>
+
+    <div class="top-field">
+      <input type="text" id="customerSearchInput" placeholder="Customer search [F3]" aria-label="Customer search (F3)" autocomplete="off">
+    </div>
+
+    <div class="top-field">
+      <input type="text" id="productSearchInput" class="search-hot" placeholder="Scan barcode or search item [F2]" aria-label="Product search or barcode input (F2)" autocomplete="off">
+    </div>
+
+    <div class="meta-cluster">
+      <div class="meta-chip"><span>Bill</span><strong id="topBillNo">INV-0104</strong></div>
+      <div class="meta-chip"><span>SKU</span><strong id="topSkuQuota">12 / 50</strong></div>
+      <div class="meta-chip"><strong id="topClock">--:--</strong></div>
+    </div>
+
+    <div class="status-icons">
+      <button type="button" class="status-pill ok" id="syncTogglePill" title="Toggle Online / Offline Sync & Outbox">● Online · 0 Outbox</button>
+      <button type="button" class="status-pill info" id="auditLogPill" title="View Immutable Audit Log">🛡 Audit</button>
+    </div>
+
+    <div class="top-actions">
+      <select id="editionSelect" aria-label="Superset Edition Tier">
+        <option value="Mini">Ed: Mini</option>
+        <option value="Lite">Ed: Lite</option>
+        <option value="Plus">Ed: Plus</option>
+        <option value="Pro" selected>Ed: Pro</option>
+        <option value="Enterprise">Ed: Enterprise</option>
+      </select>
+      <select id="themeSelect" aria-label="Theme selector">
+        <option value="">Soft Gray</option>
+        <option value="theme-blue">Blue Theme</option>
+      </select>
+      <button type="button" id="flipPanelBtn" title="Switch bill panel side">⇄</button>
+      <button type="button" id="openModulesBtn" class="primary" title="Hidden Power & Modules">☰ Modules</button>
+    </div>
+  </header>
+
+  <!-- Main Workspace: B. Live Bill Display (Left/Center) + C. Fast Billing Action Area (Right) -->
+  <main class="workspace" id="workspaceGrid">
+    <!-- B. Left / Center Main: Live Bill Display -->
+    <section class="bill-pane" aria-label="Live Bill Display">
+      <div class="bill-header">
+        <div class="bill-header-title">
+          <span>Live Bill</span>
+          <span class="customer-tag" id="activeCustomerBadge">Walk-in Customer</span>
+          <span class="status-pill warn" id="holdCountBadge" hidden>0 Held</span>
+        </div>
+        <div class="bill-header-tools">
+          <button type="button" id="btnPricePermissionToggle" title="Price Edit (Manager PIN 1234)">🔒 Price Edit: Off</button>
+          <button type="button" id="btnVoidBillBtn" class="btn-danger-soft" title="Void Current Bill (Manager PIN 1234)">Void</button>
+          <button type="button" id="btnClearCustomer" title="Reset to Walk-in">Walk-in</button>
+        </div>
+      </div>
+
+      <div class="bill-table-wrap" id="billTableWrap">
+        <table class="bill-table" aria-label="Bill Line Items">
+          <thead>
+            <tr>
+              <th style="width: 11%;">Code</th>
+              <th style="width: 31%;">Item Name &amp; Note</th>
+              <th class="num" style="width: 10%;">Qty</th>
+              <th class="num" style="width: 14%;">Price</th>
+              <th class="num" style="width: 13%;">Disc</th>
+              <th class="num" style="width: 13%;">Total</th>
+              <th class="ctr" style="width: 8%;">Edit</th>
+            </tr>
+          </thead>
+          <tbody id="billLinesBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Sticky Totals & Bill Note -->
+      <div class="bill-footer">
+        <div class="bill-note-box">
+          <div class="bill-stats-line">
+            <span>Lines: <strong id="statLines">0</strong></span>
+            <span>Qty: <strong id="statQty">0</strong></span>
+            <span>Edition Cap: <strong id="statEditionCap">Pro (250 SKUs · 10 Hold)</strong></span>
+          </div>
+          <input type="text" id="billNoteInput" placeholder="Bill note / reference (optional)..." aria-label="Bill note">
+        </div>
+        <div class="totals-summary">
+          <div class="sub-breakdown">
+            <div>Subtotal: <strong id="sumSubtotal">0.00</strong></div>
+            <div>Discount: <strong id="sumDiscount">0.00</strong></div>
+          </div>
+          <div class="grand-total-box">
+            <div class="grand-total-label">Net Total (LKR)</div>
+            <div class="grand-total-val" id="sumGrandTotal">0.00</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- C. Right Side: Fast Billing Action Area -->
+    <aside class="right-pane" aria-label="Fast Billing Action Area">
+      <!-- Product Section: Default Compact Professional List + Optional Visual Tile Grid -->
+      <section class="products-card" aria-label="Product Selection">
+        <div class="prod-top-bar">
+          <div class="cat-tabs" id="categoryTabs" role="tablist" aria-label="Product categories"></div>
+          <div class="view-toggle-group">
+            <button type="button" id="btnViewList" class="active" title="Compact Professional List (Default)">☰ List</button>
+            <button type="button" id="btnViewTiles" title="Visual Buttons / Tile Mode">⊞ Tiles</button>
+          </div>
+        </div>
+        <div class="prod-list-scroll" id="productListContainer"></div>
+      </section>
+
+      <!-- Controls: Numeric Keypad + Mode Toggle + Hold/Recall + Quick Summary -->
+      <section class="controls-card" aria-label="Keypad and Billing Controls">
+        <div class="keypad-column">
+          <div class="keypad-display">
+            <span class="keypad-mode-badge" id="keypadModeLabel">QTY MODE</span>
+            <span class="keypad-readout" id="keypadReadout">0</span>
+          </div>
+          <div class="keypad-grid" id="keypadGrid">
+            <button type="button" data-key="7">7</button>
+            <button type="button" data-key="8">8</button>
+            <button type="button" data-key="9">9</button>
+            <button type="button" data-key="back" title="Backspace">⌫</button>
+            <button type="button" data-key="4">4</button>
+            <button type="button" data-key="5">5</button>
+            <button type="button" data-key="6">6</button>
+            <button type="button" data-key="clear" title="Clear input">CLR</button>
+            <button type="button" data-key="1">1</button>
+            <button type="button" data-key="2">2</button>
+            <button type="button" data-key="3">3</button>
+            <button type="button" data-key="." title="Decimal">.</button>
+            <button type="button" data-key="0">0</button>
+            <button type="button" data-key="00">00</button>
+            <button type="button" data-key="apply" class="key-apply" style="grid-column: span 2;" title="Apply value to selected line">APPLY ↵</button>
+          </div>
+        </div>
+
+        <div class="right-actions-column">
+          <div class="mode-toggle-row" aria-label="Keypad target mode">
+            <button type="button" id="modeQtyBtn" class="active" data-mode="qty">Qty <kbd>F4</kbd></button>
+            <button type="button" id="modeDiscBtn" data-mode="discount">Disc <kbd>F5</kbd></button>
+            <button type="button" id="modePriceBtn" data-mode="price">Price <kbd>F6</kbd></button>
+          </div>
+
+          <div class="quick-side-grid">
+            <button type="button" id="sideHoldBtn" class="btn-hold">⏸ Hold <kbd>F7</kbd></button>
+            <button type="button" id="sideRecallBtn">▶ Recall <kbd>F8</kbd></button>
+            <button type="button" id="sideLineNoteBtn">📝 Line Note</button>
+            <button type="button" id="sideRemoveLineBtn" class="btn-danger-soft">🗑 Remove <kbd>Del</kbd></button>
+          </div>
+
+          <div class="tender-strip">
+            <span>Last Change</span>
+            <strong id="changeReadout">LKR 0.00</strong>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <!-- D. Bottom Action Strip -->
+  <footer class="bottom-strip" aria-label="Bottom Action Strip">
+    <button type="button" id="actCashBtn" class="btn-pay-cash">💵 Cash <kbd>F9</kbd></button>
+    <button type="button" id="actCardBtn" class="btn-pay-card">💳 Card</button>
+    <button type="button" id="actCreditBtn" class="btn-pay-credit">📒 Credit</button>
+    <button type="button" id="actPrintBtn">🖨 Print <kbd>Ctrl+P</kbd></button>
+    <button type="button" id="actHoldBtn" class="btn-hold">⏸ Hold <kbd>F7</kbd></button>
+    <button type="button" id="actRecallBtn">▶ Recall <kbd>F8</kbd></button>
+    <button type="button" id="actNewBillBtn">📄 New <kbd>Ctrl+N</kbd></button>
+    <button type="button" id="actMoreBtn">⋯ More</button>
+  </footer>
+</div>
+
+<!-- Hidden Power / Module Menu Drawer -->
+<div class="drawer-backdrop" id="moduleDrawer" hidden>
+  <aside class="drawer-panel" role="dialog" aria-modal="true" aria-label="System Modules and Hidden Power Tools">
+    <div class="drawer-header">
+      <div>
+        <h2>System Modules &amp; Hidden Power</h2>
+        <small id="drawerEditionSub" style="color: var(--text-muted);">Edition: Pro · All architecture modules present</small>
+      </div>
+      <button type="button" id="closeDrawerBtn">✕ Close</button>
+    </div>
+
+    <input type="text" id="drawerSearchInput" placeholder="Filter modules (stock, grn, returns, reports, branches...)" style="padding: 7px 9px; border-radius: 5px; border: 1px solid var(--border-strong); background: var(--surface-elevated);">
+
+    <div class="drawer-list" id="drawerModuleList"></div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 8px; font-size: 11px; color: var(--text-muted);">
+      <span>Manager PIN: 1234</span>
+      <span>VX-01–25 Superset Engine</span>
+    </div>
+  </aside>
+</div>
+
+<!-- Reusable Modal Dialog -->
+<div class="modal-backdrop" id="modalBackdrop" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h3 id="modalTitle">Dialog</h3>
+      <button type="button" id="closeModalBtn">✕</button>
+    </div>
+    <div id="modalBody" style="display: flex; flex-direction: column; gap: 10px;"></div>
+  </div>
+</div>
+
+<div class="toast-banner" id="toastBanner" hidden></div>
+
+<script>
+(function () {
+  const MANAGER_PIN = '1234';
+
+  const EDITIONS = {
+    Mini: {
+      maxSkus: 25,
+      maxHoldBills: 1,
+      maxDiscPct: 5,
+      allowCard: false,
+      allowCredit: false,
+      allowHold: false,
+      allowPriceOverride: false,
+      allowBarcodeScan: false,
+      modules: {
+        stock: false, returns: false, grn: false, quotations: false,
+        delivery: false, accounting: false, reports: false, loyalty: false,
+        staff: false, branches: false, designer: false, sync: false, backup: false
+      }
+    },
+    Lite: {
+      maxSkus: 75,
+      maxHoldBills: 3,
+      maxDiscPct: 10,
+      allowCard: true,
+      allowCredit: false,
+      allowHold: true,
+      allowPriceOverride: false,
+      allowBarcodeScan: true,
+      modules: {
+        stock: true, returns: false, grn: true, quotations: false,
+        delivery: false, accounting: false, reports: true, loyalty: false,
+        staff: false, branches: false, designer: false, sync: false, backup: false
+      }
+    },
+    Plus: {
+      maxSkus: 150,
+      maxHoldBills: 6,
+      maxDiscPct: 15,
+      allowCard: true,
+      allowCredit: true,
+      allowHold: true,
+      allowPriceOverride: true,
+      allowBarcodeScan: true,
+      modules: {
+        stock: true, returns: true, grn: true, quotations: true,
+        delivery: false, accounting: true, reports: true, loyalty: true,
+        staff: true, branches: false, designer: false, sync: true, backup: false
+      }
+    },
+    Pro: {
+      maxSkus: 250,
+      maxHoldBills: 10,
+      maxDiscPct: 25,
+      allowCard: true,
+      allowCredit: true,
+      allowHold: true,
+      allowPriceOverride: true,
+      allowBarcodeScan: true,
+      modules: {
+        stock: true, returns: true, grn: true, quotations: true,
+        delivery: true, accounting: true, reports: true, loyalty: true,
+        staff: true, branches: false, designer: true, sync: true, backup: true
+      }
+    },
+    Enterprise: {
+      maxSkus: 9999,
+      maxHoldBills: 25,
+      maxDiscPct: 50,
+      allowCard: true,
+      allowCredit: true,
+      allowHold: true,
+      allowPriceOverride: true,
+      allowBarcodeScan: true,
+      modules: {
+        stock: true, returns: true, grn: true, quotations: true,
+        delivery: true, accounting: true, reports: true, loyalty: true,
+        staff: true, branches: true, designer: true, sync: true, backup: true
+      }
+    }
+  };
+
+  const CATALOG = [
+    { code: '1001', barcode: '8901001', name: 'Basmati Rice 5kg', category: 'Grocery', price: 1450.00, stock: 42, fav: true, recent: 1 },
+    { code: '1002', barcode: '8901002', name: 'Fresh Milk 1L', category: 'Dairy', price: 460.00, stock: 28, fav: true, recent: 2 },
+    { code: '1003', barcode: '8901003', name: 'Ceylon Tea Tin 200g', category: 'Beverages', price: 780.00, stock: 35, fav: true, recent: 3 },
+    { code: '1004', barcode: '8901004', name: 'Cream Crackers 190g', category: 'Bakery', price: 220.00, stock: 64, fav: false, recent: 4 },
+    { code: '1005', barcode: '8901005', name: 'White Sugar 1kg', category: 'Grocery', price: 295.00, stock: 55, fav: true, recent: 5 },
+    { code: '1006', barcode: '8901006', name: 'Coconut Oil 750ml', category: 'Grocery', price: 640.00, stock: 19, fav: false, recent: 6 },
+    { code: '1007', barcode: '8901007', name: 'Butter Salted 200g', category: 'Dairy', price: 590.00, stock: 17, fav: false, recent: 7 },
+    { code: '1008', barcode: '8901008', name: 'Mineral Water 1.5L', category: 'Beverages', price: 140.00, stock: 90, fav: true, recent: 8 },
+    { code: '1009', barcode: '8901009', name: 'Sandwich Bread 450g', category: 'Bakery', price: 180.00, stock: 24, fav: false, recent: 9 },
+    { code: '1010', barcode: '8901010', name: 'Bath Soap 100g', category: 'Personal', price: 165.00, stock: 72, fav: false, recent: 10 },
+    { code: '1011', barcode: '8901011', name: 'Dishwash Liquid 500ml', category: 'Household', price: 390.00, stock: 31, fav: false, recent: 11 },
+    { code: '1012', barcode: '8901012', name: 'Instant Noodles 5-Pack', category: 'Grocery', price: 425.00, stock: 48, fav: true, recent: 12 }
+  ];
+
+  const CUSTOMERS = [
+    { id: 'WALK', name: 'Walk-in Customer', phone: '—', creditLimit: 0 },
+    { id: 'C-101', name: 'Nimal Perera', phone: '077-4129801', creditLimit: 25000 },
+    { id: 'C-102', name: 'Dilani Fernando', phone: '071-8892340', creditLimit: 50000 },
+    { id: 'C-103', name: 'Roshan Silva', phone: '076-2091145', creditLimit: 15000 }
+  ];
+
+  const SYSTEM_MODULES = [
+    { key: 'stock', id: 'VX-04', name: 'Stock & Inventory', area: 'Inventory', desc: 'Live stock ledger, low-stock alerts, valuation' },
+    { key: 'grn', id: 'VX-04B', name: 'Goods Received (GRN)', area: 'Inventory', desc: 'Receive supplier stock & update item quantities' },
+    { key: 'returns', id: 'VX-09', name: 'Returns & Exchanges', area: 'Sales Ops', desc: 'Invoice returns, item exchanges & credit notes' },
+    { key: 'quotations', id: 'VX-10', name: 'Quotations & Sales Orders', area: 'Sales Ops', desc: 'Customer estimates & order conversion' },
+    { key: 'delivery', id: 'VX-11', name: 'Delivery & Dispatch', area: 'Logistics', desc: 'Dispatch sheets & delivery notes' },
+    { key: 'accounting', id: 'VX-12', name: 'Expenses & Accounting', area: 'Finance', desc: 'Expense vouchers & daily cash ledger' },
+    { key: 'reports', id: 'VX-13', name: 'Reports & Analytics', area: 'Analytics', desc: 'Sales summary, payment mix & top items' },
+    { key: 'loyalty', id: 'VX-14', name: 'Promotions & Loyalty', area: 'Marketing', desc: 'Member points & discount tiers' },
+    { key: 'staff', id: 'VX-15', name: 'Staff & Permissions', area: 'Admin', desc: 'Cashier roles & PIN policies' },
+    { key: 'branches', id: 'VX-16', name: 'Branches & Warehouses', area: 'Multi-Site', desc: 'Multi-branch transfers & locations' },
+    { key: 'designer', id: 'VX-17', name: '80mm Thermal Designer', area: 'Templates', desc: '80mm receipt template & print preview' },
+    { key: 'sync', id: 'VX-20', name: 'Offline Sync & Outbox', area: 'System', desc: 'Offline queue & cloud sync engine' },
+    { key: 'backup', id: 'VX-21', name: 'Backup & Audit Trail', area: 'System', desc: 'Immutable audit log & snapshot export' }
+  ];
+
+  const state = {
+    edition: 'Pro',
+    billNoSeq: 104,
+    cashier: 'Kasun',
+    customer: CUSTOMERS[0],
+    lines: [
+      { uid: 'L1', code: '1001', name: 'Basmati Rice 5kg', qty: 1, price: 1450.00, discount: 0, lineNote: '', itemNote: '' },
+      { uid: 'L2', code: '1002', name: 'Fresh Milk 1L', qty: 2, price: 460.00, discount: 0, lineNote: '', itemNote: '' }
+    ],
+    selectedIndex: 0,
+    keypadMode: 'qty',
+    keypadBuffer: '',
+    activeCategory: 'All',
+    productViewMode: 'list',
+    allowPriceEdit: false,
+    billNote: '',
+    heldBills: [],
+    lastReceipt: null,
+    lastChange: 0,
+    isOnline: true,
+    outbox: [],
+    completedSales: [],
+    auditLog: [
+      { time: '08:00', actor: 'SYSTEM', action: 'SHIFT_OPEN', detail: 'Terminal POS-01 initialized' }
+    ]
+  };
+
+  const $ = (sel) => document.querySelector(sel);
+  const fmt = (num) => Number(num || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const getEd = () => EDITIONS[state.edition] || EDITIONS.Pro;
+
+  function logAudit(action, detail) {
+    const t = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    state.auditLog.unshift({ time: t, actor: state.cashier, action, detail });
+    if (state.auditLog.length > 80) state.auditLog.pop();
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = $('#toastBanner');
+    el.textContent = msg;
+    el.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.hidden = true; }, 2400);
+  }
+
+  function promptPin(reasonLabel, onApproved) {
+    openModal(`Manager PIN Required — ${reasonLabel}`, `
+      <p style="margin:0; color:var(--text-muted); font-size:12px;">
+        Enter supervisor PIN (default: <strong>1234</strong>) to authorize <strong>${escapeHtml(reasonLabel)}</strong>.
+      </p>
+      <div class="field-group">
+        <label for="pinInputField">4-Digit Manager PIN</label>
+        <input type="password" id="pinInputField" maxlength="6" placeholder="••••" autocomplete="off">
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" id="pinCancelBtn">Cancel</button>
+        <button type="button" id="pinSubmitBtn" class="primary">Authorize</button>
+      </div>
+    `);
+
+    setTimeout(() => {
+      const inp = $('#pinInputField');
+      inp?.focus();
+      const verify = () => {
+        if ((inp?.value || '').trim() === MANAGER_PIN) {
+          logAudit('PIN_APPROVED', reasonLabel);
+          closeModal();
+          onApproved();
+        } else {
+          logAudit('PIN_DENIED', reasonLabel);
+          showToast('Invalid Manager PIN (use 1234)');
+          if (inp) { inp.value = ''; inp.focus(); }
+        }
+      };
+      $('#pinCancelBtn')?.addEventListener('click', closeModal);
+      $('#pinSubmitBtn')?.addEventListener('click', verify);
+      inp?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); verify(); }
+      });
+    }, 0);
+  }
+
+  function notifyEditionLock(featureName, minEdition) {
+    showToast(`${featureName} requires ${minEdition}+ edition (Current: ${state.edition})`);
+  }
+
+  function updateClock() {
+    const now = new Date();
+    const dateStr = now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
+    const timeStr = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    $('#topClock').textContent = `${dateStr} · ${timeStr}`;
+  }
+
+  function currentBillNo() {
+    return `INV-${String(state.billNoSeq).padStart(4, '0')}`;
+  }
+
+  function getSelectedLine() {
+    if (state.selectedIndex < 0 || state.selectedIndex >= state.lines.length) return null;
+    return state.lines[state.selectedIndex];
+  }
+
+  function computeTotals() {
+    let subtotal = 0;
+    let discount = 0;
+    let totalQty = 0;
+    state.lines.forEach((ln) => {
+      const gross = ln.qty * ln.price;
+      const disc = Math.min(gross, Math.max(0, ln.discount));
+      subtotal += gross;
+      discount += disc;
+      totalQty += ln.qty;
+    });
+    const grandTotal = Math.max(0, subtotal - discount);
+    return { subtotal, discount, grandTotal, totalQty };
+  }
+
+  function addProductToBill(prodCodeOrBarcode) {
+    const query = String(prodCodeOrBarcode || '').trim().toLowerCase();
+    if (!query) return false;
+    const item = CATALOG.find(
+      (p) => p.code.toLowerCase() === query || p.barcode.toLowerCase() === query
+    );
+    if (!item) return false;
+
+    const existingIdx = state.lines.findIndex((l) => l.code === item.code && !l.lineNote && !l.itemNote);
+    if (existingIdx >= 0) {
+      state.lines[existingIdx].qty += 1;
+      state.selectedIndex = existingIdx;
+    } else {
+      state.lines.push({
+        uid: 'L' + Date.now() + Math.random().toString(36).slice(2, 5),
+        code: item.code,
+        name: item.name,
+        qty: 1,
+        price: item.price,
+        discount: 0,
+        lineNote: '',
+        itemNote: ''
+      });
+      state.selectedIndex = state.lines.length - 1;
+    }
+    item.recent = Date.now();
+    renderBill();
+    scrollSelectedIntoView();
+    return true;
+  }
+
+  function removeSelectedLine() {
+    const ln = getSelectedLine();
+    if (!ln) {
+      showToast('No line selected');
+      return;
+    }
+    const lineAmount = ln.qty * ln.price - ln.discount;
+    const doRemove = () => {
+      state.lines.splice(state.selectedIndex, 1);
+      if (state.selectedIndex >= state.lines.length) {
+        state.selectedIndex = Math.max(0, state.lines.length - 1);
+      }
+      logAudit('LINE_REMOVED', `${ln.code} ${ln.name} (LKR ${fmt(lineAmount)})`);
+      renderBill();
+      showToast('Line removed');
+    };
+
+    if (lineAmount >= 500) {
+      promptPin(`Remove Item >= LKR 500 (${ln.name})`, doRemove);
+    } else {
+      doRemove();
+    }
+  }
+
+  function setKeypadMode(mode) {
+    const ed = getEd();
+    if (mode === 'price' && (!ed.allowPriceOverride || !state.allowPriceEdit)) {
+      if (!ed.allowPriceOverride) {
+        notifyEditionLock('Price Override', 'Plus');
+      } else {
+        promptPin('Enable Price Edit Mode', () => {
+          state.allowPriceEdit = true;
+          $('#btnPricePermissionToggle').textContent = '🔓 Price Edit: On';
+          setKeypadMode('price');
+        });
+      }
+      return;
+    }
+    state.keypadMode = mode;
+    state.keypadBuffer = '';
+    $('#modeQtyBtn').classList.toggle('active', mode === 'qty');
+    $('#modeDiscBtn').classList.toggle('active', mode === 'discount');
+    $('#modePriceBtn').classList.toggle('active', mode === 'price');
+    const labels = { qty: 'QTY MODE', discount: 'DISC (LKR)', price: 'PRICE (LKR)' };
+    $('#keypadModeLabel').textContent = labels[mode] || 'QTY MODE';
+    $('#keypadReadout').textContent = '0';
+  }
+
+  function handleKeypadKey(key) {
+    if (key === 'clear') {
+      state.keypadBuffer = '';
+    } else if (key === 'back') {
+      state.keypadBuffer = state.keypadBuffer.slice(0, -1);
+    } else if (key === '.') {
+      if (!state.keypadBuffer.includes('.')) {
+        state.keypadBuffer = state.keypadBuffer ? state.keypadBuffer + '.' : '0.';
+      }
+    } else if (key === 'apply') {
+      applyKeypadValue();
+      return;
+    } else {
+      if (state.keypadBuffer.length < 9) {
+        state.keypadBuffer = (state.keypadBuffer === '0' ? '' : state.keypadBuffer) + key;
+      }
+    }
+    $('#keypadReadout').textContent = state.keypadBuffer || '0';
+  }
+
+  function applyKeypadValue() {
+    const ln = getSelectedLine();
+    if (!ln) {
+      showToast('Select a bill line first');
+      return;
+    }
+    const val = parseFloat(state.keypadBuffer);
+    if (isNaN(val) || val < 0) {
+      showToast('Enter a valid number');
+      return;
+    }
+    const ed = getEd();
+
+    if (state.keypadMode === 'qty') {
+      if (val <= 0) {
+        removeSelectedLine();
+      } else {
+        ln.qty = Math.round(val * 1000) / 1000;
+      }
+    } else if (state.keypadMode === 'discount') {
+      const gross = ln.qty * ln.price;
+      const capByEdition = gross * (ed.maxDiscPct / 100);
+      const requested = Math.min(gross, val);
+      if (requested > capByEdition + 0.01) {
+        promptPin(`Discount > ${ed.maxDiscPct}% (${state.edition} cap)`, () => {
+          ln.discount = requested;
+          state.keypadBuffer = '';
+          $('#keypadReadout').textContent = '0';
+          renderBill();
+        });
+        return;
+      }
+      ln.discount = requested;
+    } else if (state.keypadMode === 'price') {
+      if (!ed.allowPriceOverride || !state.allowPriceEdit) {
+        showToast('Price edit locked');
+        return;
+      }
+      ln.price = val;
+    }
+
+    state.keypadBuffer = '';
+    $('#keypadReadout').textContent = '0';
+    renderBill();
+  }
+
+  function scrollSelectedIntoView() {
+    const row = $(`#billLinesBody tr[data-idx="${state.selectedIndex}"]`);
+    if (row) row.scrollIntoView({ block: 'nearest' });
+  }
+
+  function applyEditionVisualStates() {
+    const ed = getEd();
+    $('#topSkuQuota').textContent = `${CATALOG.length} / ${ed.maxSkus}`;
+    $('#statEditionCap').textContent = `${state.edition} (${ed.maxSkus} SKUs · ${ed.maxHoldBills} Hold)`;
+    $('#drawerEditionSub').textContent = `Edition: ${state.edition} · Max Discount Cap: ${ed.maxDiscPct}%`;
+
+    const cardBtn = $('#actCardBtn');
+    const creditBtn = $('#actCreditBtn');
+    const holdBtns = [$('#sideHoldBtn'), $('#actHoldBtn')];
+    const priceBtn = $('#modePriceBtn');
+
+    cardBtn.classList.toggle('locked-feature', !ed.allowCard);
+    creditBtn.classList.toggle('locked-feature', !ed.allowCredit);
+    holdBtns.forEach((b) => b.classList.toggle('locked-feature', !ed.allowHold));
+    priceBtn.classList.toggle('locked-feature', !ed.allowPriceOverride);
+
+    $('#productSearchInput').placeholder = ed.allowBarcodeScan
+      ? 'Scan barcode or search item [F2]'
+      : 'Search item name/code [F2] (Barcode Lite+)';
+
+    if (!ed.allowPriceOverride && state.keypadMode === 'price') {
+      setKeypadMode('qty');
+    }
+  }
+
+  function renderSyncPill() {
+    const pill = $('#syncTogglePill');
+    const qLen = state.outbox.length;
+    if (state.isOnline) {
+      pill.className = 'status-pill ok';
+      pill.textContent = qLen > 0 ? `● Online · Sync ${qLen}` : '● Online · Synced';
+    } else {
+      pill.className = 'status-pill warn';
+      pill.textContent = `○ Offline · ${qLen} Outbox`;
+    }
+  }
+
+  function renderBill() {
+    $('#topBillNo').textContent = currentBillNo();
+    $('#activeCustomerBadge').textContent = `${state.customer.name} (${state.customer.id})`;
+
+    const holdBadge = $('#holdCountBadge');
+    if (state.heldBills.length > 0) {
+      holdBadge.hidden = false;
+      holdBadge.textContent = `${state.heldBills.length} Held`;
+    } else {
+      holdBadge.hidden = true;
+    }
+
+    const tbody = $('#billLinesBody');
+    if (state.lines.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="7" style="text-align:center; padding: 26px 10px; color: var(--text-muted);">
+            Bill is empty. Scan barcode, type item code + Enter, or pick an item on the right.
+          </td>
+        </tr>`;
+    } else {
+      tbody.innerHTML = state.lines.map((ln, idx) => {
+        const lineTotal = Math.max(0, ln.qty * ln.price - ln.discount);
+        const selClass = idx === state.selectedIndex ? 'selected' : '';
+        const notesText = [ln.lineNote ? `Line: ${ln.lineNote}` : '', ln.itemNote ? `Item: ${ln.itemNote}` : '']
+          .filter(Boolean).join(' · ');
+
+        return `
+          <tr data-idx="${idx}" class="${selClass}" tabindex="0">
+            <td><span class="prod-code-tag">${ln.code}</span></td>
+            <td>
+              <span class="item-name-cell">${escapeHtml(ln.name)}</span>
+              ${notesText ? `<span class="item-sub-note">${escapeHtml(notesText)}</span>` : ''}
+            </td>
+            <td class="num">
+              <input type="number" step="any" min="0" class="inline-edit-input line-qty-input" data-idx="${idx}" value="${ln.qty}" aria-label="Quantity for ${escapeHtml(ln.name)}">
+            </td>
+            <td class="num">
+              <input type="number" step="0.01" min="0" class="inline-edit-input line-price-input" data-idx="${idx}" value="${ln.price.toFixed(2)}" ${state.allowPriceEdit && getEd().allowPriceOverride ? '' : 'disabled'} aria-label="Unit price for ${escapeHtml(ln.name)}">
+            </td>
+            <td class="num">
+              <input type="number" step="0.01" min="0" class="inline-edit-input line-disc-input" data-idx="${idx}" value="${ln.discount.toFixed(2)}" aria-label="Discount for ${escapeHtml(ln.name)}">
+            </td>
+            <td class="num"><strong>${fmt(lineTotal)}</strong></td>
+            <td class="ctr">
+              <div class="line-ops">
+                <button type="button" class="mini-btn line-note-btn" data-idx="${idx}" title="Line / Item note">✎</button>
+                <button type="button" class="mini-btn danger line-del-btn" data-idx="${idx}" title="Remove line (Del)">✕</button>
+              </div>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    const totals = computeTotals();
+    $('#statLines').textContent = String(state.lines.length);
+    $('#statQty').textContent = String(totals.totalQty);
+    $('#sumSubtotal').textContent = fmt(totals.subtotal);
+    $('#sumDiscount').textContent = fmt(totals.discount);
+    $('#sumGrandTotal').textContent = fmt(totals.grandTotal);
+    $('#changeReadout').textContent = `LKR ${fmt(state.lastChange)}`;
+    applyEditionVisualStates();
+    renderSyncPill();
+  }
+
+  function getFilteredProducts() {
+    const q = ($('#productSearchInput').value || '').trim().toLowerCase();
+    let list = CATALOG.slice();
+
+    if (state.activeCategory === 'Favorites') {
+      list = list.filter((p) => p.fav);
+    } else if (state.activeCategory === 'Recent') {
+      list = list.slice().sort((a, b) => b.recent - a.recent);
+    } else if (state.activeCategory !== 'All') {
+      list = list.filter((p) => p.category === state.activeCategory);
+    }
+
+    if (q) {
+      list = list.filter(
+        (p) =>
+          p.code.toLowerCase().includes(q) ||
+          p.barcode.toLowerCase().includes(q) ||
+          p.name.toLowerCase().includes(q) ||
+          p.category.toLowerCase().includes(q)
+      );
+    }
+    return list;
+  }
+
+  function renderCategories() {
+    const cats = ['All', 'Favorites', 'Recent', 'Grocery', 'Dairy', 'Beverages', 'Bakery', 'Personal', 'Household'];
+    $('#categoryTabs').innerHTML = cats
+      .map((c) => `<button type="button" class="cat-tab ${state.activeCategory === c ? 'active' : ''}" data-cat="${c}">${c}</button>`)
+      .join('');
+  }
+
+  function renderProducts() {
+    const list = getFilteredProducts();
+    const container = $('#productListContainer');
+
+    $('#btnViewList').classList.toggle('active', state.productViewMode === 'list');
+    $('#btnViewTiles').classList.toggle('active', state.productViewMode === 'tiles');
+
+    if (list.length === 0) {
+      container.innerHTML = `<div style="padding: 18px; text-align: center; color: var(--text-muted);">No matching items found.</div>`;
+      return;
+    }
+
+    if (state.productViewMode === 'tiles') {
+      container.innerHTML = `<div class="prod-tile-grid">${list.map((p) => `
+        <button type="button" class="prod-tile-btn" data-add-code="${p.code}">
+          <div class="prod-tile-top">
+            <span>#${p.code}</span>
+            <span>Stk ${p.stock}</span>
+          </div>
+          <div class="prod-tile-name">${escapeHtml(p.name)}</div>
+          <div class="prod-tile-price">LKR ${fmt(p.price)}</div>
+        </button>
+      `).join('')}</div>`;
+    } else {
+      container.innerHTML = `<div class="prod-compact-list">${list.map((p) => `
+        <button type="button" class="prod-row-btn" data-add-code="${p.code}">
+          <span class="prod-code-tag">${p.code}</span>
+          <span class="prod-row-name">${escapeHtml(p.name)}</span>
+          <span class="prod-stock-tag">Stk: ${p.stock}</span>
+          <span class="prod-price-tag">${fmt(p.price)}</span>
+        </button>
+      `).join('')}</div>`;
+    }
+  }
+
+  function openModal(title, bodyHtml) {
+    $('#modalTitle').textContent = title;
+    $('#modalBody').innerHTML = bodyHtml;
+    $('#modalBackdrop').hidden = false;
+  }
+
+  function closeModal() {
+    $('#modalBackdrop').hidden = true;
+    $('#modalBody').innerHTML = '';
+    $('#productSearchInput').focus();
+  }
+
+  function openCustomerModal(initialFilter = '') {
+    const rowsHtml = CUSTOMERS.map((c) => `
+      <button type="button" class="module-item-card select-cust-btn" data-cid="${c.id}" style="width:100%; text-align:left;">
+        <div>
+          <b>${escapeHtml(c.name)} <small>(${c.id})</small></b>
+          <small>Tel: ${escapeHtml(c.phone)} · Credit Limit: LKR ${fmt(c.creditLimit)}</small>
+        </div>
+        <span class="status-pill ok">Select</span>
+      </button>
+    `).join('');
+
+    openModal('Select Customer [F3]', `
+      <input type="text" id="custModalFilter" value="${escapeHtml(initialFilter)}" placeholder="Filter by name, ID or phone..." style="padding:7px 9px; border-radius:5px; border:1px solid var(--border-strong); background:var(--surface-elevated);">
+      <div style="display:flex; flex-direction:column; gap:6px; max-height:260px; overflow-y:auto;">${rowsHtml}</div>
+    `);
+
+    setTimeout(() => {
+      const inp = $('#custModalFilter');
+      if (inp) {
+        inp.focus();
+        inp.addEventListener('input', () => {
+          const term = inp.value.toLowerCase();
+          document.querySelectorAll('.select-cust-btn').forEach((btn) => {
+            btn.style.display = btn.textContent.toLowerCase().includes(term) ? 'flex' : 'none';
+          });
+        });
+      }
+      document.querySelectorAll('.select-cust-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const found = CUSTOMERS.find((x) => x.id === btn.dataset.cid);
+          if (found) {
+            state.customer = found;
+            renderBill();
+            showToast(`Customer: ${found.name}`);
+          }
+          closeModal();
+        });
+      });
+    }, 0);
+  }
+
+  function openLineNoteModal(idx) {
+    const ln = state.lines[idx];
+    if (!ln) return;
+    openModal(`Notes — ${ln.code} ${ln.name}`, `
+      <div class="field-group">
+        <label for="inpLineNote">Line Note</label>
+        <input type="text" id="inpLineNote" value="${escapeHtml(ln.lineNote)}" placeholder="e.g., Gift wrap / Batch #A1">
+      </div>
+      <div class="field-group">
+        <label for="inpItemNote">Item Note</label>
+        <input type="text" id="inpItemNote" value="${escapeHtml(ln.itemNote)}" placeholder="e.g., Handle with care">
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
+        <button type="button" id="cancelNoteBtn">Cancel</button>
+        <button type="button" id="saveNoteBtn" class="primary">Save Note</button>
+      </div>
+    `);
+    setTimeout(() => {
+      $('#inpLineNote')?.focus();
+      $('#cancelNoteBtn')?.addEventListener('click', closeModal);
+      $('#saveNoteBtn')?.addEventListener('click', () => {
+        ln.lineNote = ($('#inpLineNote')?.value || '').trim();
+        ln.itemNote = ($('#inpItemNote')?.value || '').trim();
+        state.selectedIndex = idx;
+        renderBill();
+        closeModal();
+        showToast('Notes updated');
+      });
+    }, 0);
+  }
+
+  function processPayment(method) {
+    const ed = getEd();
+    if (method === 'Card' && !ed.allowCard) {
+      notifyEditionLock('Card Payment', 'Lite');
+      return;
+    }
+    if (method === 'Credit' && !ed.allowCredit) {
+      notifyEditionLock('Credit Billing', 'Plus');
+      return;
+    }
+    if (state.lines.length === 0) {
+      showToast('Add at least one item before payment');
+      return;
+    }
+
+    const totals = computeTotals();
+    openModal(`Complete Bill — ${method} (${currentBillNo()})`, `
+      <div style="background:var(--panel-alt); padding:10px; border-radius:6px; border:1px solid var(--border);">
+        <div>Customer: <strong>${escapeHtml(state.customer.name)}</strong></div>
+        <div>Items: <strong>${state.lines.length}</strong> · Qty: <strong>${totals.totalQty}</strong></div>
+        <div style="font-size:16px; margin-top:4px;">Net Payable: <strong>LKR ${fmt(totals.grandTotal)}</strong></div>
+      </div>
+      <div class="field-group">
+        <label for="tenderAmountInput">Tendered Amount (LKR)</label>
+        <input type="number" step="0.01" id="tenderAmountInput" value="${totals.grandTotal.toFixed(2)}">
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; font-size:12.5px;">
+        <span>Balance / Change:</span>
+        <strong id="modalChangeVal">LKR 0.00</strong>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:6px;">
+        <button type="button" id="cancelPayBtn">Cancel</button>
+        <button type="button" id="confirmPayBtn" class="btn-pay-cash">Complete &amp; Print [F10]</button>
+      </div>
+    `);
+
+    setTimeout(() => {
+      const tInput = $('#tenderAmountInput');
+      const chgEl = $('#modalChangeVal');
+      const recalc = () => {
+        const tendered = parseFloat(tInput?.value || '0') || 0;
+        const diff = Math.max(0, tendered - totals.grandTotal);
+        if (chgEl) chgEl.textContent = `LKR ${fmt(diff)}`;
+        return diff;
+      };
+      recalc();
+      tInput?.addEventListener('input', recalc);
+      tInput?.select();
+      $('#cancelPayBtn')?.addEventListener('click', closeModal);
+      $('#confirmPayBtn')?.addEventListener('click', () => {
+        const diff = recalc();
+        finalizeBill(method, diff);
+      });
+    }, 0);
+  }
+
+  function finalizeBill(method, changeAmount) {
+    const totals = computeTotals();
+    const completedNo = currentBillNo();
+    const linesCopy = state.lines.map((l) => ({ ...l }));
+
+    linesCopy.forEach((ln) => {
+      const catItem = CATALOG.find((p) => p.code === ln.code);
+      if (catItem) {
+        catItem.stock = Math.max(0, catItem.stock - ln.qty);
+      }
+    });
+
+    const saleRecord = {
+      billNo: completedNo,
+      date: new Date().toLocaleString('en-GB'),
+      cashier: state.cashier,
+      customer: state.customer.name,
+      method,
+      lines: linesCopy,
+      subtotal: totals.subtotal,
+      discount: totals.discount,
+      grandTotal: totals.grandTotal,
+      change: changeAmount,
+      note: state.billNote.trim(),
+      synced: state.isOnline
+    };
+
+    state.completedSales.unshift(saleRecord);
+    state.lastReceipt = saleRecord;
+    state.lastChange = changeAmount;
+
+    if (!state.isOnline) {
+      state.outbox.push({ id: completedNo, method, total: totals.grandTotal, at: saleRecord.date });
+    }
+
+    logAudit('SALE_COMPLETED', `${completedNo} (${method}) LKR ${fmt(totals.grandTotal)}`);
+
+    state.billNoSeq += 1;
+    state.lines = [];
+    state.selectedIndex = 0;
+    state.billNote = '';
+    $('#billNoteInput').value = '';
+    state.customer = CUSTOMERS[0];
+
+    renderBill();
+    renderProducts();
+    closeModal();
+    openReceiptModal(state.lastReceipt);
+    showToast(
+      state.isOnline
+        ? `${completedNo} completed & synced`
+        : `${completedNo} saved offline (queued in Outbox)`
+    );
+  }
+
+  function openReceiptModal(rcpt) {
+    const target = rcpt || state.lastReceipt;
+    if (!target) {
+      const totals = computeTotals();
+      const draftText = [
+        '================================',
+        '       VIBEX RETAIL POS',
+        '================================',
+        `Draft Bill: ${currentBillNo()}`,
+        `Edition:    ${state.edition}`,
+        `Customer:   ${state.customer.name}`,
+        '--------------------------------',
+        ...state.lines.map((l) => {
+          const lt = Math.max(0, l.qty * l.price - l.discount);
+          return `${l.name.slice(0, 18).padEnd(18, ' ')} ${String(l.qty).padStart(3, ' ')}x ${fmt(lt).padStart(8, ' ')}`;
+        }),
+        '--------------------------------',
+        `Subtotal:          ${fmt(totals.subtotal).padStart(12, ' ')}`,
+        `Discount:          ${fmt(totals.discount).padStart(12, ' ')}`,
+        `TOTAL (LKR):       ${fmt(totals.grandTotal).padStart(12, ' ')}`,
+        '================================',
+        '     Thank you for shopping!'
+      ].join('
+');
+
+      openModal('80mm Thermal Receipt Preview [Ctrl+P]', `
+        <div class="receipt-paper">${escapeHtml(draftText)}</div>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" id="closeRcptBtn" class="primary">Close</button>
+        </div>
+      `);
+      setTimeout(() => $('#closeRcptBtn')?.addEventListener('click', closeModal), 0);
+      return;
+    }
+
+    const linesText = target.lines.map((l) => {
+      const lt = Math.max(0, l.qty * l.price - l.discount);
+      return `${l.name.slice(0, 18).padEnd(18, ' ')} ${String(l.qty).padStart(3, ' ')}x ${fmt(lt).padStart(8, ' ')}`;
+    });
+
+    const paperText = [
+      '================================',
+      '       VIBEX RETAIL POS',
+      '================================',
+      `Receipt:  ${target.billNo}`,
+      `Date:     ${target.date}`,
+      `Cashier:  ${target.cashier}`,
+      `Customer: ${target.customer}`,
+      `Payment:  ${target.method}`,
+      '--------------------------------',
+      ...linesText,
+      '--------------------------------',
+      `Subtotal:          ${fmt(target.subtotal).padStart(12, ' ')}`,
+      `Discount:          ${fmt(target.discount).padStart(12, ' ')}`,
+      `NET TOTAL:         ${fmt(target.grandTotal).padStart(12, ' ')}`,
+      `Change:            ${fmt(target.change).padStart(12, ' ')}`,
+      target.note ? `Note: ${target.note}` : '',
+      '================================',
+      '     Thank you for shopping!'
+    ].filter(Boolean).join('
+');
+
+    openModal(`80mm Receipt — ${target.billNo}`, `
+      <div class="receipt-paper">${escapeHtml(paperText)}</div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" id="closeRcptBtn" class="primary">Done</button>
+      </div>
+    `);
+    setTimeout(() => $('#closeRcptBtn')?.addEventListener('click', closeModal), 0);
+  }
+
+  function holdCurrentBill() {
+    const ed = getEd();
+    if (!ed.allowHold) {
+      notifyEditionLock('Hold & Recall Bills', 'Lite');
+      return;
+    }
+    if (state.lines.length === 0) {
+      showToast('Nothing to hold');
+      return;
+    }
+    if (state.heldBills.length >= ed.maxHoldBills) {
+      showToast(`Hold limit reached for ${state.edition} (Max ${ed.maxHoldBills})`);
+      return;
+    }
+    state.heldBills.push({
+      id: 'H-' + Date.now().toString().slice(-4),
+      time: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }),
+      customer: state.customer,
+      lines: state.lines.map((l) => ({ ...l })),
+      billNote: state.billNote,
+      total: computeTotals().grandTotal
+    });
+    state.lines = [];
+    state.selectedIndex = 0;
+    state.billNote = '';
+    $('#billNoteInput').value = '';
+    state.customer = CUSTOMERS[0];
+    renderBill();
+    showToast('Bill held [F7]');
+  }
+
+  function openRecallModal() {
+    if (state.heldBills.length === 0) {
+      showToast('No held bills to recall');
+      return;
+    }
+    const listHtml = state.heldBills.map((h, i) => `
+      <div class="module-item-card">
+        <div>
+          <b>${escapeHtml(h.id)} · ${escapeHtml(h.customer.name)} <small>(${h.time})</small></b>
+          <small>${h.lines.length} items · LKR ${fmt(h.total)}</small>
+        </div>
+        <button type="button" class="primary recall-item-btn" data-hidx="${i}">Recall</button>
+      </div>
+    `).join('');
+
+    openModal('Recall Held Bill [F8]', `<div style="display:flex; flex-direction:column; gap:6px;">${listHtml}</div>`);
+    setTimeout(() => {
+      document.querySelectorAll('.recall-item-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.dataset.hidx, 10);
+          const picked = state.heldBills[idx];
+          if (!picked) return;
+          if (state.lines.length > 0) {
+            state.heldBills.push({
+              id: 'H-' + Date.now().toString().slice(-4),
+              time: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }),
+              customer: state.customer,
+              lines: state.lines.map((l) => ({ ...l })),
+              billNote: state.billNote,
+              total: computeTotals().grandTotal
+            });
+          }
+          state.heldBills.splice(idx, 1);
+          state.customer = picked.customer;
+          state.lines = picked.lines;
+          state.billNote = picked.billNote || '';
+          $('#billNoteInput').value = state.billNote;
+          state.selectedIndex = 0;
+          renderBill();
+          closeModal();
+          showToast(`Recalled ${picked.id}`);
+        });
+      });
+    }, 0);
+  }
+
+  function voidCurrentBill() {
+    if (state.lines.length === 0) {
+      showToast('Active bill is already empty');
+      return;
+    }
+    promptPin(`Void Bill ${currentBillNo()}`, () => {
+      const removedTotal = computeTotals().grandTotal;
+      state.lines = [];
+      state.selectedIndex = 0;
+      state.billNote = '';
+      $('#billNoteInput').value = '';
+      logAudit('BILL_VOIDED', `${currentBillNo()} (LKR ${fmt(removedTotal)})`);
+      renderBill();
+      showToast('Bill voided with Manager PIN');
+    });
+  }
+
+  function startNewBill() {
+    state.lines = [];
+    state.selectedIndex = 0;
+    state.billNote = '';
+    $('#billNoteInput').value = '';
+    state.customer = CUSTOMERS[0];
+    state.keypadBuffer = '';
+    $('#keypadReadout').textContent = '0';
+    renderBill();
+    showToast('New bill ready [Ctrl+N]');
+    $('#productSearchInput').focus();
+  }
+
+  function openAuditModal() {
+    const rows = state.auditLog.map((a) => `
+      <div class="module-item-card">
+        <div>
+          <b>${escapeHtml(a.action)} <small>(${escapeHtml(a.time)} · ${escapeHtml(a.actor)})</small></b>
+          <small>${escapeHtml(a.detail)}</small>
+        </div>
+      </div>
+    `).join('');
+    openModal('Immutable Audit Log', `
+      <div style="display:flex; flex-direction:column; gap:6px; max-height:320px; overflow-y:auto;">${rows}</div>
+    `);
+  }
+
+  function openGrnModal() {
+    const ed = getEd();
+    if (!ed.modules.grn) {
+      notifyEditionLock('Goods Received (GRN)', 'Lite');
+      return;
+    }
+    const opts = CATALOG.map((p) => `<option value="${p.code}">${p.code} — ${escapeHtml(p.name)} (Stk: ${p.stock})</option>`).join('');
+    openModal('Receive Stock (GRN)', `
+      <div class="field-group">
+        <label for="grnItemSelect">Select Product</label>
+        <select id="grnItemSelect">${opts}</select>
+      </div>
+      <div class="field-group">
+        <label for="grnQtyInput">Received Quantity</label>
+        <input type="number" step="any" min="1" id="grnQtyInput" value="10">
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" id="grnCancelBtn">Cancel</button>
+        <button type="button" id="grnSaveBtn" class="primary">Post GRN</button>
+      </div>
+    `);
+    setTimeout(() => {
+      $('#grnCancelBtn')?.addEventListener('click', closeModal);
+      $('#grnSaveBtn')?.addEventListener('click', () => {
+        const code = $('#grnItemSelect')?.value;
+        const addQty = parseFloat($('#grnQtyInput')?.value || '0');
+        const item = CATALOG.find((x) => x.code === code);
+        if (!item || isNaN(addQty) || addQty <= 0) {
+          showToast('Enter valid GRN quantity');
+          return;
+        }
+        item.stock += addQty;
+        logAudit('GRN_POSTED', `+${addQty} to ${item.code} ${item.name}`);
+        renderProducts();
+        closeModal();
+        showToast(`GRN posted: +${addQty} ${item.name}`);
+      });
+    }, 0);
+  }
+
+  function openNewProductModal() {
+    const ed = getEd();
+    if (CATALOG.length >= ed.maxSkus) {
+      showToast(`SKU limit (${ed.maxSkus}) reached in ${state.edition} edition`);
+      return;
+    }
+    openModal('Add New Product SKU', `
+      <div class="field-group">
+        <label for="npCode">Item Code</label>
+        <input type="text" id="npCode" value="${1013 + CATALOG.length}">
+      </div>
+      <div class="field-group">
+        <label for="npName">Item Name</label>
+        <input type="text" id="npName" placeholder="e.g., Green Tea 100g">
+      </div>
+      <div class="field-group">
+        <label for="npCategory">Category</label>
+        <select id="npCategory">
+          <option>Grocery</option><option>Dairy</option><option>Beverages</option>
+          <option>Bakery</option><option>Personal</option><option>Household</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label for="npPrice">Selling Price (LKR)</label>
+        <input type="number" step="0.01" id="npPrice" value="350.00">
+      </div>
+      <div class="field-group">
+        <label for="npStock">Opening Stock</label>
+        <input type="number" step="any" id="npStock" value="20">
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" id="npCancelBtn">Cancel</button>
+        <button type="button" id="npSaveBtn" class="primary">Save SKU</button>
+      </div>
+    `);
+    setTimeout(() => {
+      $('#npName')?.focus();
+      $('#npCancelBtn')?.addEventListener('click', closeModal);
+      $('#npSaveBtn')?.addEventListener('click', () => {
+        const code = ($('#npCode')?.value || '').trim();
+        const name = ($('#npName')?.value || '').trim();
+        const category = $('#npCategory')?.value || 'Grocery';
+        const price = parseFloat($('#npPrice')?.value || '0') || 0;
+        const stock = parseFloat($('#npStock')?.value || '0') || 0;
+        if (!code || !name) {
+          showToast('Code and name required');
+          return;
+        }
+        CATALOG.push({
+          code, barcode: '890' + code, name, category, price, stock, fav: false, recent: Date.now()
+        });
+        logAudit('SKU_CREATED', `${code} ${name} @ LKR ${fmt(price)}`);
+        renderProducts();
+        renderBill();
+        closeModal();
+        showToast(`Added SKU ${code}`);
+      });
+    }, 0);
+  }
+
+  function openMoreOptionsModal() {
+    openModal('More Billing & Operational Actions', `
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button type="button" id="moreNewSkuBtn">+ New Product SKU</button>
+        <button type="button" id="moreGrnBtn">📦 Receive Stock (GRN)</button>
+        <button type="button" id="moreLineDiscBtn">Line Discount [Ctrl+D]</button>
+        <button type="button" id="moreAuditBtn">🛡 Audit Log</button>
+        <button type="button" id="moreModulesBtn">☰ All Modules</button>
+        <button type="button" id="moreClearLinesBtn" class="btn-danger-soft">Clear All Lines</button>
+      </div>
+    `);
+    setTimeout(() => {
+      $('#moreNewSkuBtn')?.addEventListener('click', () => { closeModal(); openNewProductModal(); });
+      $('#moreGrnBtn')?.addEventListener('click', () => { closeModal(); openGrnModal(); });
+      $('#moreLineDiscBtn')?.addEventListener('click', () => {
+        closeModal();
+        setKeypadMode('discount');
+        const inp = $(`#billLinesBody tr[data-idx="${state.selectedIndex}"] .line-disc-input`);
+        inp?.focus(); inp?.select();
+      });
+      $('#moreAuditBtn')?.addEventListener('click', () => { closeModal(); openAuditModal(); });
+      $('#moreModulesBtn')?.addEventListener('click', () => { closeModal(); openModuleDrawer(); });
+      $('#moreClearLinesBtn')?.addEventListener('click', () => {
+        state.lines = []; state.selectedIndex = 0; renderBill(); closeModal(); showToast('Lines cleared');
+      });
+    }, 0);
+  }
+
+  function renderDrawerModules(filterText = '') {
+    const q = filterText.trim().toLowerCase();
+    const ed = getEd();
+    const list = SYSTEM_MODULES.filter(
+      (m) => !q || m.name.toLowerCase().includes(q) || m.area.toLowerCase().includes(q) || m.desc.toLowerCase().includes(q)
+    );
+    $('#drawerModuleList').innerHTML = list.map((m) => {
+      const unlocked = Boolean(ed.modules[m.key]);
+      return `
+        <div class="module-item-card" style="${unlocked ? '' : 'opacity:0.65;'}">
+          <div>
+            <b>${escapeHtml(m.name)} <small>(${m.id} · ${escapeHtml(m.area)})</small></b>
+            <small>${escapeHtml(m.desc)}</small>
+          </div>
+          <button type="button" class="${unlocked ? 'primary' : ''} open-mod-btn" data-mkey="${m.key}" data-mname="${escapeHtml(m.name)}">
+            ${unlocked ? 'Open' : 'Locked'}
+          </button>
+        </div>`;
+    }).join('');
+
+    document.querySelectorAll('.open-mod-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        const key = b.dataset.mkey;
+        const name = b.dataset.mname;
+        const unlocked = Boolean(getEd().modules[key]);
+        if (!unlocked) {
+          showToast(`${name} is locked in ${state.edition} edition`);
+          return;
+        }
+        closeModuleDrawer();
+        if (key === 'grn') {
+          openGrnModal();
+          return;
+        }
+        if (key === 'designer') {
+          openReceiptModal(null);
+          return;
+        }
+        if (key === 'backup') {
+          openAuditModal();
+          return;
+        }
+        openModal(name, `
+          <p style="margin:0; color:var(--text-muted); font-size:12.5px;">
+            <strong>${escapeHtml(name)}</strong> is active in the <strong>${escapeHtml(state.edition)}</strong> edition and kept cleanly separated from the front cashier billing viewport.
+          </p>
+          <div style="background:var(--panel-alt); padding:9px; border-radius:6px; border:1px solid var(--border); font-size:12px;">
+            Completed Bills Today: <strong>${state.completedSales.length}</strong> · Catalog SKUs: <strong>${CATALOG.length} / ${getEd().maxSkus}</strong> · Outbox Queue: <strong>${state.outbox.length}</strong>
+          </div>
+          <div style="display:flex; justify-content:flex-end;">
+            <button type="button" id="modOkBtn" class="primary">Back to Billing</button>
+          </div>
+        `);
+        setTimeout(() => $('#modOkBtn')?.addEventListener('click', closeModal), 0);
+      });
+    });
+  }
+
+  function openModuleDrawer() {
+    $('#moduleDrawer').hidden = false;
+    renderDrawerModules($('#drawerSearchInput').value);
+    $('#drawerSearchInput').focus();
+  }
+
+  function closeModuleDrawer() {
+    $('#moduleDrawer').hidden = true;
+    $('#productSearchInput').focus();
+  }
+
+  function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, (ch) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[ch]));
+  }
+
+  function bindEvents() {
+    $('#editionSelect').addEventListener('change', (e) => {
+      state.edition = e.target.value;
+      logAudit('EDITION_SWITCHED', `Active edition set to ${state.edition}`);
+      renderBill();
+      if (!$('#moduleDrawer').hidden) renderDrawerModules($('#drawerSearchInput').value);
+      showToast(`Edition: ${state.edition}`);
+    });
+
+    $('#themeSelect').addEventListener('change', (e) => {
+      document.body.className = e.target.value;
+    });
+
+    $('#flipPanelBtn').addEventListener('click', () => {
+      $('#workspaceGrid').classList.toggle('panel-flipped');
+      showToast('Bill panel side switched');
+    });
+
+    $('#syncTogglePill').addEventListener('click', () => {
+      if (!state.isOnline) {
+        state.isOnline = true;
+        const syncedCount = state.outbox.length;
+        state.outbox = [];
+        logAudit('OUTBOX_SYNCED', `${syncedCount} queued bills synced`);
+        renderSyncPill();
+        showToast(syncedCount > 0 ? `Online: ${syncedCount} queued bills synced` : 'Online & synced');
+      } else {
+        state.isOnline = false;
+        logAudit('OFFLINE_MODE', 'Switched to offline local outbox mode');
+        renderSyncPill();
+        showToast('Offline mode active — bills queue in Outbox');
+      }
+    });
+
+    $('#auditLogPill').addEventListener('click', openAuditModal);
+
+    $('#btnPricePermissionToggle').addEventListener('click', () => {
+      const ed = getEd();
+      if (!ed.allowPriceOverride) {
+        notifyEditionLock('Price Override', 'Plus');
+        return;
+      }
+      if (!state.allowPriceEdit) {
+        promptPin('Unlock Price Editing', () => {
+          state.allowPriceEdit = true;
+          $('#btnPricePermissionToggle').textContent = '🔓 Price Edit: On';
+          renderBill();
+          showToast('Price edit unlocked');
+        });
+      } else {
+        state.allowPriceEdit = false;
+        $('#btnPricePermissionToggle').textContent = '🔒 Price Edit: Off';
+        if (state.keypadMode === 'price') setKeypadMode('qty');
+        renderBill();
+        showToast('Price edit locked');
+      }
+    });
+
+    $('#btnVoidBillBtn').addEventListener('click', voidCurrentBill);
+
+    $('#btnClearCustomer').addEventListener('click', () => {
+      state.customer = CUSTOMERS[0];
+      renderBill();
+      showToast('Set to Walk-in Customer');
+    });
+
+    $('#customerSearchInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        openCustomerModal(e.target.value);
+      }
+    });
+
+    $('#productSearchInput').addEventListener('input', () => renderProducts());
+
+    $('#productSearchInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const val = e.target.value.trim();
+        if (!val) return;
+        const added = addProductToBill(val);
+        if (added) {
+          e.target.value = '';
+          renderProducts();
+        } else {
+          const matches = getFilteredProducts();
+          if (matches.length === 1) {
+            addProductToBill(matches[0].code);
+            e.target.value = '';
+            renderProducts();
+          } else {
+            showToast('No exact code/barcode match');
+          }
+        }
+      }
+    });
+
+    $('#billNoteInput').addEventListener('input', (e) => {
+      state.billNote = e.target.value;
+    });
+
+    $('#billLinesBody').addEventListener('click', (e) => {
+      const delBtn = e.target.closest('.line-del-btn');
+      if (delBtn) {
+        state.selectedIndex = parseInt(delBtn.dataset.idx, 10);
+        removeSelectedLine();
+        return;
+      }
+      const noteBtn = e.target.closest('.line-note-btn');
+      if (noteBtn) {
+        openLineNoteModal(parseInt(noteBtn.dataset.idx, 10));
+        return;
+      }
+      const tr = e.target.closest('tr[data-idx]');
+      if (tr) {
+        state.selectedIndex = parseInt(tr.dataset.idx, 10);
+        renderBill();
+      }
+    });
+
+    $('#billLinesBody').addEventListener('change', (e) => {
+      const inp = e.target;
+      const idx = parseInt(inp.dataset.idx, 10);
+      const ln = state.lines[idx];
+      if (!ln) return;
+      const num = parseFloat(inp.value);
+
+      if (inp.classList.contains('line-qty-input')) {
+        if (isNaN(num) || num <= 0) {
+          state.selectedIndex = idx;
+          removeSelectedLine();
+          return;
+        }
+        ln.qty = Math.round(num * 1000) / 1000;
+      } else if (inp.classList.contains('line-price-input')) {
+        if (!state.allowPriceEdit || !getEd().allowPriceOverride) {
+          renderBill();
+          return;
+        }
+        ln.price = isNaN(num) || num < 0 ? 0 : num;
+      } else if (inp.classList.contains('line-disc-input')) {
+        const maxD = ln.qty * ln.price;
+        ln.discount = isNaN(num) || num < 0 ? 0 : Math.min(maxD, num);
+      }
+      state.selectedIndex = idx;
+      renderBill();
+    });
+
+    $('#categoryTabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.cat-tab');
+      if (!btn) return;
+      state.activeCategory = btn.dataset.cat;
+      renderCategories();
+      renderProducts();
+    });
+
+    $('#btnViewList').addEventListener('click', () => {
+      state.productViewMode = 'list';
+      renderProducts();
+    });
+
+    $('#btnViewTiles').addEventListener('click', () => {
+      state.productViewMode = 'tiles';
+      renderProducts();
+    });
+
+    $('#productListContainer').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-add-code]');
+      if (!btn) return;
+      addProductToBill(btn.dataset.addCode);
+    });
+
+    $('#keypadGrid').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-key]');
+      if (!btn) return;
+      handleKeypadKey(btn.dataset.key);
+    });
+
+    $('#modeQtyBtn').addEventListener('click', () => setKeypadMode('qty'));
+    $('#modeDiscBtn').addEventListener('click', () => setKeypadMode('discount'));
+    $('#modePriceBtn').addEventListener('click', () => setKeypadMode('price'));
+
+    $('#sideHoldBtn').addEventListener('click', holdCurrentBill);
+    $('#actHoldBtn').addEventListener('click', holdCurrentBill);
+    $('#sideRecallBtn').addEventListener('click', openRecallModal);
+    $('#actRecallBtn').addEventListener('click', openRecallModal);
+    $('#sideLineNoteBtn').addEventListener('click', () => {
+      if (!getSelectedLine()) {
+        showToast('Select a bill line first');
+        return;
+      }
+      openLineNoteModal(state.selectedIndex);
+    });
+    $('#sideRemoveLineBtn').addEventListener('click', removeSelectedLine);
+
+    $('#actCashBtn').addEventListener('click', () => processPayment('Cash'));
+    $('#actCardBtn').addEventListener('click', () => processPayment('Card'));
+    $('#actCreditBtn').addEventListener('click', () => processPayment('Credit'));
+    $('#actPrintBtn').addEventListener('click', () => openReceiptModal(null));
+    $('#actNewBillBtn').addEventListener('click', startNewBill);
+    $('#actMoreBtn').addEventListener('click', openMoreOptionsModal);
+
+    $('#openModulesBtn').addEventListener('click', openModuleDrawer);
+    $('#closeDrawerBtn').addEventListener('click', closeModuleDrawer);
+    $('#moduleDrawer').addEventListener('click', (e) => {
+      if (e.target === $('#moduleDrawer')) closeModuleDrawer();
+    });
+    $('#drawerSearchInput').addEventListener('input', (e) => {
+      renderDrawerModules(e.target.value);
+    });
+
+    $('#closeModalBtn').addEventListener('click', closeModal);
+    $('#modalBackdrop').addEventListener('click', (e) => {
+      if (e.target === $('#modalBackdrop')) closeModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (!$('#modalBackdrop').hidden) { closeModal(); return; }
+        if (!$('#moduleDrawer').hidden) { closeModuleDrawer(); return; }
+      }
+      if (e.ctrlKey && e.key.toLowerCase() === 'n') { e.preventDefault(); startNewBill(); return; }
+      if (e.ctrlKey && e.key.toLowerCase() === 'p') { e.preventDefault(); openReceiptModal(null); return; }
+      if (e.ctrlKey && e.key.toLowerCase() === 'd') {
+        e.preventDefault();
+        if (!getSelectedLine()) { showToast('Select a bill line first'); return; }
+        setKeypadMode('discount');
+        const discInp = $(`#billLinesBody tr[data-idx="${state.selectedIndex}"] .line-disc-input`);
+        discInp?.focus(); discInp?.select();
+        return;
+      }
+      if (!$('#modalBackdrop').hidden) {
+        if (e.key === 'F10' && $('#confirmPayBtn')) { e.preventDefault(); $('#confirmPayBtn').click(); }
+        return;
+      }
+      if (e.key === 'F2') { e.preventDefault(); $('#productSearchInput').focus(); $('#productSearchInput').select(); }
+      else if (e.key === 'F3') { e.preventDefault(); openCustomerModal($('#customerSearchInput').value); }
+      else if (e.key === 'F4') { e.preventDefault(); setKeypadMode('qty'); showToast('Keypad mode: Quantity [F4]'); }
+      else if (e.key === 'F5') { e.preventDefault(); setKeypadMode('discount'); showToast('Keypad mode: Discount [F5]'); }
+      else if (e.key === 'F6') { e.preventDefault(); setKeypadMode('price'); }
+      else if (e.key === 'F7') { e.preventDefault(); holdCurrentBill(); }
+      else if (e.key === 'F8') { e.preventDefault(); openRecallModal(); }
+      else if (e.key === 'F9') { e.preventDefault(); processPayment('Cash'); }
+      else if (e.key === 'Delete') {
+        const activeTag = document.activeElement?.tagName;
+        if (activeTag !== 'INPUT' && activeTag !== 'TEXTAREA') {
+          e.preventDefault();
+          removeSelectedLine();
+        }
+      } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        const activeTag = document.activeElement?.tagName;
+        if (activeTag !== 'INPUT' && activeTag !== 'SELECT' && state.lines.length > 0) {
+          e.preventDefault();
+          state.selectedIndex = e.key === 'ArrowDown'
+            ? (state.selectedIndex + 1) % state.lines.length
+            : (state.selectedIndex - 1 + state.lines.length) % state.lines.length;
+          renderBill();
+          scrollSelectedIntoView();
+        }
+      }
+    });
+  }
+
+  updateClock();
+  setInterval(updateClock, 30000);
+  renderCategories();
+  renderProducts();
+  renderBill();
+  bindEvents();
+})();
+</script>
+</body>
+</html>
